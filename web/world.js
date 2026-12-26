@@ -169,7 +169,53 @@ function cityContinuation(b,id){
   }
  }
 }
+// Raised factory glazing sits on the existing curbs, outside all actor routes.
+function roofArchitecture(b) {
+ const halfRun=.67, eave=.61, rise=.41, pitch=Math.atan2(rise,halfRun);
+ const slope=Math.hypot(halfRun,rise);
+ for(const side of [-1,1]) for(let bay=0;bay<4;bay++){
+  // The fifth curb is inside the existing hut/tank assembly at the far end.
+  const x=side*13.8,z=-19.2+bay*10.7;
+  for(const face of [-1,1]){
+   const cx=x+face*halfRun/2;
+   for(let pane=0;pane<3;pane++){
+    const glass=(side<0 && bay===1 && pane===1)?'litWindowCool':'window';
+    b.mesh('box',glass,cx,eave+rise/2,z+(pane-1)*1.02,slope,.042,1.0,0,0,-face*pitch);
+   }
+   for(const joint of [-1.53,-.51,.51,1.53]){
+    b.beam('steel',[x+face*halfRun,eave+.027,z+joint],[x,eave+rise+.027,z+joint],.052);
+   }
+   b.box('darkmetal',x+face*halfRun,eave,z,.09,.13,3.19);
+  }
+  b.box('steel',x,eave+rise+.042,z,.095,.07,3.19);
+  for(const end of [-1,1]) b.box('steel',x,eave+rise/2,z+end*1.52,.055,rise,.055);
+ }
+ // Two stair-house elevations face the playable roof. Deep sills and nested
+ // reveals retain their relief in side light; neither door face is altered.
+ for(const h of [
+  {x:12.9,z:-22.1,face:1,width:6,height:3.28},
+  {x:-12.5,z:22.8,face:-1,width:6.7,height:2.68}
+ ]){
+  const {x,z,face,width,height}=h, y=height*.57, at=d=>z+face*d;
+  b.box('stoneDark',x,.18,at(.045),width,.36,.15);
+  b.box('stoneWarm',x,height-.20,at(.09),width+.12,.14,.26);
+  for(const s of [-1,1]){
+   const edge=x+s*(width/2-.20);
+   b.box('stoneDark',edge,height/2,at(.06),.32,height-.27,.18);
+   b.box('stoneWarm',edge,height-.37,at(.13),.44,.22,.21);
+  }
+  b.box('darkmetal',x,y,at(.055),4.72,1.35,.13);
+  for(let i=0;i<5;i++){
+   const px=x+(i-2)*.90;
+   b.box(i===2 && face<0?'litWindowWarm':'window',px,y,at(.134),.81,1.13,.052);
+   b.box('steel',px,y+.22,at(.18),.81,.045,.045);
+  }
+  b.box('stoneWarm',x,y-.72,at(.15),4.96,.14,.37);
+  b.box('stoneDark',x,y+.75,at(.12),4.90,.17,.30);
+ }
+}
 function streetsideRichness(b,id){
+ if(id==='roof') roofArchitecture(b);
  if(id==='dock'){
   for(let s of [-1,1])for(let z of [-26,26]){b.cyl('darkmetal',s*8.25,.38,z,.58,.76,.58);b.cyl('steel',s*8.25,.77,z,.72,.10,.72);for(let q of [-1,1])b.box('yellow',s*8.25+q*.17,.40,z+.26,.12,.33,.041);b.box('steel',s*8.25,.11,z,.82,.22,.82);}
   for(let s of [-1,1])for(let z of [-18,-10,8,18]){b.cyl('rust',s*7.9,.45,z,.56,.9,.56);for(let yy of [.17,.72])b.cyl('steel',s*7.9,yy,z,.58,.04,.58);b.box('yellow',s*7.95,.49,z+.28,.23,.12,.012)}
