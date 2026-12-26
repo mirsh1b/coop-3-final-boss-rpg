@@ -180,3 +180,16 @@
   .lobby{padding-block:8px}
   .lobby-content{padding-block:13px}
 }
+
+/* Short mobile ready screen: preserve the CTA and safety note without
+   crowding the full two-player status list. */
+@media(max-height:700px) and (max-width:700px){
+  .lobby:has(#readyForm:not([hidden])){padding-block:6px}
+  .lobby:has(#readyForm:not([hidden])) .lobby-content{padding-block:10px}
+  .lobby:has(#readyForm:not([hidden])) h1{font-size:clamp(29px,7.8vw,33px);margin:7px 0 8px}
+  .lobby:has(#readyForm:not([hidden])) .film-meta{margin-bottom:7px!important}
+  .lobby:has(#readyForm:not([hidden])) .mechanics{margin:5px 0!important;line-height:1.35!important}
+  .lobby:has(#readyForm:not([hidden])) hr{margin:8px 0}
+  .lobby:has(#readyForm:not([hidden])) .seat{padding:9px 11px;margin-bottom:7px}
+  .lobby:has(#readyForm:not([hidden])) .disclaimer{margin-top:8px!important}
+}
