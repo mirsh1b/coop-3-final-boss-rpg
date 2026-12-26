@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[2];DA=ROOT/'web'/'audio';story=json.loads(
 for s in story['scenes']:
  for kind in ['score','amb']:expected[f"{kind}_{s['location']}.ogg"]=(float(s['end']-s['start']),2,'bed')
  for d in s['dialogue']:
-  row=m[d['id']];assert hashlib.sha256(d['text'].encode()).hexdigest()==row['textSha256'];assert row['at']==d['at'] and row['speaker']==d['speaker'] and row['slot']==d['duration'];expected[row['file']]=(row['duration'],1,'voice')
+  row=m[d['id']];assert hashlib.sha256(d['text'].encode()).hexdigest()==row['textSha256'];assert row['at']==d['at'] and row['speaker']==d['speaker'] and row['slot']==d['duration'];assert not d.get('speakerName') or row.get('character')==d['speakerName'];expected[row['file']]=(row['duration'],1,'voice')
 for kind in LENS:
  for i in range(1 if kind.startswith('choice') else 3):expected[f'fx_{kind}_{i}.ogg']=(None,2,'fx')
 files={str(x.relative_to(DA)) for x in DA.rglob('*.ogg')};assert files==set(expected),files^set(expected)

@@ -1,6 +1,6 @@
 COOP CINEMA — AUDIO CREDITS / OFFLINE SOUND
 
-Original score (six distinct arrangements: four 100-second locations, a 220-second extended road sequence, and a 160-second extended terminal sequence; 780 seconds total), environmental stereo beds, cinematic abstract sound effects and UI cues: composed and synthesized for this film from scratch. Independent rainy neo-noir sound design; no franchise soundtrack, recognizable franchise theme or music quotation. No commercial recording, copyrighted melody, stock sample, externally downloaded sound effect or imitated performer. Sound generation and playback are entirely offline.
+Original score (six distinct arrangements: three 100-second locations, a 220-second extended road sequence, a 160-second terminal sequence, and a 220-second rooftop finale; 900 seconds total), environmental stereo beds, cinematic abstract sound effects and UI cues: composed and synthesized for this film from scratch. Independent rainy neo-noir sound design; no franchise soundtrack, recognizable franchise theme or music quotation. No commercial recording, copyrighted melody, stock sample, externally downloaded sound effect or imitated performer. Sound generation and playback are entirely offline.
 
 Russian actor dialogue: original screenplay text, synthesized locally using the open Piper TTS engine (GPL-3.0, used as an authoring tool only):
 https://github.com/OHF-Voice/piper1-gpl
@@ -10,6 +10,8 @@ https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/denis/medium/MODE
 
 Взрослый Робин (B): Piper ru_RU-dmitri-medium. Public model repository MIT; training data CC0, as documented in its model card:
 https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/dmitri/medium/MODEL_CARD
+
+Two additional fictional cameo lines use distinct original generic timbre profiles from these same licensed speech voice models: a bright quick tenor and a sharper contrasting mid-register voice. No movie-actor, streamer or other real-person voice was used or imitated.
 
 Voice models are general-purpose open speech voices. The two fictional roles use only generalized timbre and pitch processing for distinction. No private voice sample, celebrity voice, cloning or likeness was requested or used. The distributable contains only synthesized dialogue audio (not the model weights or TTS runtime). Voice identifiers are attribution only; the fictional characters are unrelated.
 All Ogg audio is bundled in each viewer’s local copy and decoded by the viewer’s browser; no soundtrack media needs to stream over the host connection. The film makes no external media, music or speech API request. No real-world device functions or technical mechanisms are simulated by the abstract action SFX.
