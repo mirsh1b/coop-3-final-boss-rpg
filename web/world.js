@@ -682,6 +682,26 @@ function headShadingFrames(srcPos,srcNorm,rest,mouth,deform,speak){
  }
  return [nRest,nMouth];
 }
+// Clip a cosmetic layer against the original head triangles. Adjacent
+// triangles share interpolated cut vertices instead of showing the sawtooth
+// edge of a material chosen by triangle centroid.
+function headOverlay(T,pos,norm,uv,index,field,lift){
+ const p=[],n=[],tex=[],idx=[],used=new Map(),edges=new Map(),D=new Float32Array(pos.length/3);
+ for(let i=0;i<D.length;i++)D[i]=field(pos[3*i],pos[3*i+1],pos[3*i+2]);
+ function put(a,b,t,d){
+  const at=(v,stride,k)=>v[stride*a+k]+(v[stride*b+k]-v[stride*a+k])*t;
+  const x=at(pos,3,0),y=at(pos,3,1),z=at(pos,3,2),nx=at(norm,3,0),ny=at(norm,3,1),nz=at(norm,3,2),len=Math.hypot(nx,ny,nz)||1;
+  const h=lift(x,y,z,d)/len,i=p.length/3;p.push(x+nx*h,y+ny*h,z+nz*h);n.push(nx/len,ny/len,nz/len);tex.push(at(uv,2,0),at(uv,2,1));return i;
+ }
+ const interior=i=>{if(!used.has(i))used.set(i,put(i,i,0,D[i]));return used.get(i)};
+ const cut=(a,b)=>{let k=Math.min(a,b)*D.length+Math.max(a,b);if(!edges.has(k))edges.set(k,put(a,b,D[a]/(D[a]-D[b]),0));return edges.get(k)};
+ for(let j=0;j<index.length;j+=3){let poly=[];for(let k=0;k<3;k++){
+  const a=index[j+k],b=index[j+(k+1)%3];if(D[a]>=0)poly.push(interior(a));if((D[a]>=0)!==(D[b]>=0))poly.push(cut(a,b));
+ }for(let k=1;k+1<poly.length;k++)idx.push(poly[0],poly[k],poly[k+1]);}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(tex,2));geo.setIndex(idx);geo.computeVertexNormals();
+ const N=geo.attributes.normal;for(let i=0;i<N.count;i++){let x=.58*n[i*3]+.42*N.getX(i),y=.58*n[i*3+1]+.42*N.getY(i),z=.58*n[i*3+2]+.42*N.getZ(i),L=Math.hypot(x,y,z)||1;N.setXYZ(i,x/L,y/L,z/L)}
+ return geo;
+}
 function detailedHead(T,p,id,o,m){let bat=id==='A',robin=id==='B',joker=id.includes('joker'),two=id.includes('twoface')||id.includes('two-face'),goblin=id.includes('goblin'),giant=id.includes('green-giant'),stream=id.includes('streamer-parody'),superman=id==='guest-superman-visual',enemy=/^(enemy|extra)/.test(id),seed=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,1),generic=!(bat||robin||joker||two||goblin||giant||stream||superman||id==='villain-penguin'),hairStyle=seed%6,olderFace=seed%7===0,skin=bat?'faceBatman':robin?'faceRobin':joker?'faceTheatre':goblin?'goblinMask':giant?'faceGiant':generic?['faceA','faceB','faceDeep','faceA'][seed%4]:'faceA';
 if(!HEAD){o(p,'smooth',bat?'cowl':goblin?'goblinMask':joker?'jokerPale':'skinB',0,.138,-.008,.183,.249,.182);if(bat)o(p,'smooth','skinA',0,.058,.048,.136,.092,.102);for(let s of [-1,1]){o(p,'smooth',bat||robin?'black':'skinA',s*.038,.153,.083,.047,.025,.022);o(p,'smooth','eyeDim',s*.038,.153,.097,.026,.008,.01);o(p,'sphere','iris',s*.038,.153,.103,.009,.009,.004)}if(bat){for(let s of [-1,1])o(p,ears(T,s),'cowl')}else{o(p,'smooth',joker?'jokerHair':'hair',0,.239,-.018,.182,.087,.17)}return{eyeAnchors:[[-.038,.153,.105],[.038,.153,.105]],setMouth:()=>{}}}
 let pos=[],morph=[],base=HEAD.position,uv=HEAD.uv,norm=HEAD.normal,raw=HEAD.index,faces=[m[skin],m.hair,m.hairGrey,m.jokerHair,m.faceTint,m.jokerLip,m.goblinMask,m.black,m.cowl,m.navy,m.grey],groups=faces.map(()=>[]);const deform=(x,y,z)=>{let jaw=Math.exp(-Math.pow((y-.070)/.065,2));if(bat){x*=1.04+.115*jaw;z+=.006*jaw*(z>.025?1:0)}else if(robin){x*=.985-.035*jaw;y+=.0025*Math.tanh(x*18)*jaw}else if(joker){x*=.96-.10*jaw;y+=.003*Math.min(1,Math.abs(x)/.04)*Math.exp(-Math.pow((y-.092)/.018,2))}else if(two)x*=1.035+.035*jaw;else if(giant){x*=1.15+.18*jaw;let brow=Math.exp(-(((y-.175)/.020)**2))*clamp((z-.018)/.06,0,1)*clamp(Math.abs(x)/.07,.2,1);z+=.006*jaw*(z>.02?1:0)+.011*brow;y-=.004*brow;}
@@ -695,13 +715,38 @@ let pos=[],morph=[],base=HEAD.position,uv=HEAD.uv,norm=HEAD.normal,raw=HEAD.inde
 const speak=(x,y,z)=>{let a=clamp((.106-y)/.072,0,1)*clamp((z+.025)/.081,0,1),b=Math.exp(-Math.pow((y-.084)/.023,2))*Math.exp(-Math.pow(x/.047,2))*clamp((z-.024)/.056,0,1),d=.0055*a+.0085*b;return [x,y-d,z-d*.18]};
 for(let i=0;i<base.length;i+=3){let v=deform(base[i],base[i+1],base[i+2]);pos.push(...v);morph.push(...speak(...v))}
 const [restNormals,talkNormals]=headShadingFrames(base,norm,pos,morph,deform,speak);
-function cat(x,y,z){if((bat||robin)&&(y<.025||y<.045&&z<-.041))return 8;if(bat)return 0;if(goblin)return z>.055&&y>.13&&y<.184&&Math.abs(x)<.062?7:6;if(enemy&&seed%3!==0&&z>.025&&y<.13&&y>.035&&Math.abs(x)<.088)return seed%2?7:9;let line=.213+(generic?(hairStyle-2)*.010:0),h=y>line-(z<-.012?.047:0)-Math.max(0,Math.abs(x)-.055)*.62||(z<-.065&&y>.11);if(h&&!(generic&&hairStyle===5))return joker?3:two&&x>0||generic&&olderFace?2:1;if(joker&&z>.060&&y>.077&&y<.106&&Math.abs(x)<.048)return 5;if(two&&x>0)return 4;return 0}
+const smooth01=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+const angle=(x,z)=>Math.atan2(x,z+.012),hairline=[[0,.215],[.47,.221],[.83,.209],[1.13,.185],[1.35,.151],[1.55,.170],[1.70,.182],[1.96,.156],[2.43,.123],[PI,.113]];
+function hairDistance(x,y,z){
+ let a=angle(x,z),v=Math.abs(a),k=1;while(k<hairline.length-1&&v>hairline[k][0])k++;
+ const [a0,h0]=hairline[k-1],[a1,h1]=hairline[k],h=h0+(h1-h0)*smooth01((v-a0)/(a1-a0));
+ return y-h-(generic?(hairStyle-2)*.005:0)-.0018*Math.sin(13*a+.4)-.0012*Math.sin(21*a-.8);
+}
+const hasHair=!bat&&!goblin&&!(generic&&hairStyle===5),hasMask=enemy&&seed%3!==0;
+function maskDistance(x,y,z){const a=Math.abs(angle(x,z)),side=smooth01(a/1.49);
+ return Math.min(.131+.011*Math.exp(-((x/.023)**2))-.018*side-y,y-(.045+.043*side),.060*(1.46-a));
+}
+function cat(x,y,z){if((bat||robin)&&(y<.025||y<.045&&z<-.041))return 8;if(bat)return 0;if(goblin)return z>.055&&y>.13&&y<.184&&Math.abs(x)<.062?7:6;if(hasHair&&hairDistance(x,y,z)>.024)return joker?3:two&&x>0||generic&&olderFace?2:1;if(joker&&z>.060&&y>.077&&y<.106&&Math.abs(x)<.048)return 5;if(two&&x>0)return 4;return 0}
 for(let i=0;i<raw.length;i+=3){let a=raw[i],b=raw[i+1],c=raw[i+2],x=(pos[a*3]+pos[b*3]+pos[c*3])/3,y=(pos[a*3+1]+pos[b*3+1]+pos[c*3+1])/3,z=(pos[a*3+2]+pos[b*3+2]+pos[c*3+2])/3;groups[cat(x,y,z)].push(a,b,c)}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(restNormals,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(groups.flat());let off=0;groups.forEach((v,i)=>{if(v.length){g.addGroup(off,v.length,i);off+=v.length}});g.morphAttributes.position=[new T.Float32BufferAttribute(morph,3)];g.morphAttributes.normal=[new T.BufferAttribute(talkNormals,3)];let f=new T.Mesh(g,faces);f.castShadow=f.receiveShadow=true;p.add(f);const eyeAnchors=[];for(let q of HEAD.eyeCenters){let[x,y,z]=deform(...q);eyeAnchors.push([x,y,z+.0163]);o(p,'smooth',bat?'eyeDim':'eyeWhite',x,y,z,.027,.027,.029);// A narrow dark limbal rim sits behind the coloured iris, rather
 // than painting a fixed white glint onto every face in every light.
 o(p,'smooth','pupil',x,y,z+.01315,.0116,.0116,.0023);
-o(p,'smooth',goblin?'black':'iris',x,y,z+.0141,.0100,.0100,.0024);o(p,'sphere','pupil',x,y,z+.0155,.0044,.0044,.0016);if(!bat&&!robin&&!goblin){const s=Math.sign(x)||1,bb=[new T.Vector3(x-s*.015,y+.018,z+.007),new T.Vector3(x-s*.005,y+.023,z+.010),new T.Vector3(x+s*.014,y+.020,z+.007)];o(p,new T.TubeGeometry(new T.CatmullRomCurve3(bb),10,giant?.0030:.0016,5,false),joker?'jokerHair':generic&&olderFace?'hairGrey':'hair')}}if(bat){for(let s of [-1,1])o(p,ears(T,s),'cowl')}else if(!goblin){let hi=groups[1].concat(groups[2],groups[3]),hp=pos.slice();for(let i of new Set(hi)){let a=.003+.005*clamp((hp[i*3+1]-.12)/.15,0,1);for(let j=0;j<3;j++)hp[i*3+j]+=restNormals[i*3+j]*a}let hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(hp,3));hg.setAttribute('normal',new T.BufferAttribute(restNormals,3));hg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));hg.setIndex(hi);if(hi.length)o(p,hg,joker?'jokerHair':generic&&olderFace?'hairGrey':'hair');if(robin||joker||two||stream||giant||superman||generic&&hairStyle<2){for(let i=0;i<22;i++){let x=-.067+i*.132/21,top=.268+.006*Math.cos(x*20),cr=new T.CatmullRomCurve3([new T.Vector3(x,.232,.061),new T.Vector3(x+.018,top-.006,.015),new T.Vector3(x+.012,top,-.022),new T.Vector3(x*.75,top-.023,-.067)]);o(p,new T.TubeGeometry(cr,8,.0010,4,false),two&&x>0||generic&&olderFace?'hairGrey':joker?'jokerHair':'hair')}}}else for(let s of [-1,1]){let geo=loft(T,[[.149,.025,.026,.007,s*.073],[.195,.021,.022,0,s*.113],[.236,.003,.004,-.013,s*.16]],12);o(p,geo,'goblinMask')}
+o(p,'smooth',goblin?'black':'iris',x,y,z+.0141,.0100,.0100,.0024);o(p,'sphere','pupil',x,y,z+.0155,.0044,.0044,.0016);if(!bat&&!robin&&!goblin){const s=Math.sign(x)||1,bb=[new T.Vector3(x-s*.015,y+.018,z+.007),new T.Vector3(x-s*.005,y+.023,z+.010),new T.Vector3(x+s*.014,y+.020,z+.007)];o(p,new T.TubeGeometry(new T.CatmullRomCurve3(bb),10,giant?.0030:.0016,5,false),joker?'jokerHair':generic&&olderFace?'hairGrey':'hair')}}if(bat){for(let s of [-1,1])o(p,ears(T,s),'cowl')}else if(!goblin){if(hasHair){
+ const hairGeo=headOverlay(T,pos,restNormals,uv,raw,hairDistance,(x,y,z,d)=>{
+   let a=angle(x,z),crow=smooth01((y-.13)/.126),ramp=smooth01(d/.022),flow=a+.76*crow+.12*Math.sin(2*a),
+       fore=Math.max(0,Math.cos(a+.50)),lock=.5+.5*Math.cos(14*flow);
+   return .0008+ramp*(.0028+.0031*crow+.0020*lock*lock+.0045*fore*crow*crow);
+ });
+ if(two){let hm=new T.Mesh(hairGeo,m.hair);groupSkinMaterial(hm,[m.hair,m.hairGrey],x=>x>0?1:0);hm.castShadow=hm.receiveShadow=true;p.add(hm)}
+ else o(p,hairGeo,joker?'jokerHair':generic&&olderFace?'hairGrey':'hair');
+}}else for(let s of [-1,1]){let geo=loft(T,[[.149,.025,.026,.007,s*.073],[.195,.021,.022,0,s*.113],[.236,.003,.004,-.013,s*.16]],12);o(p,geo,'goblinMask')}
+let faceCover=null;if(hasMask){
+ const cover=headOverlay(T,pos,restNormals,uv,raw,maskDistance,(x,y,z,d)=>.0019+.0017*smooth01(d/.008));
+ const P=cover.attributes.position,move=[];for(let j=0;j<P.count;j++)move.push(...speak(P.getX(j),P.getY(j),P.getZ(j)));
+ cover.morphAttributes.position=[new T.Float32BufferAttribute(move,3)];
+ faceCover=o(p,cover,seed%2?'black':'navy');
+}
 if(superman){const curl=new T.CatmullRomCurve3([new T.Vector3(-.052,.238,.052),new T.Vector3(-.024,.241,.077),new T.Vector3(.012,.229,.083),new T.Vector3(.016,.217,.078),new T.Vector3(.007,.211,.075)]);o(p,new T.TubeGeometry(curl,20,.0035,6,false),'hair');}
- return{faceMesh:f,eyeAnchors,setMouth:v=>{if(f.morphTargetInfluences)f.morphTargetInfluences[0]=clamp(v||0,0,1)}}}
+ return{faceMesh:f,eyeAnchors,setMouth:v=>{let u=clamp(v||0,0,1);if(f.morphTargetInfluences)f.morphTargetInfluences[0]=u;if(faceCover)faceCover.morphTargetInfluences[0]=u}}}
 function makeMaskedHead(T,p,o,m){
  const r=[[.015,.040,.045,-.025],[.046,.058,.066,-.012],[.082,.075,.079,-.008],[.127,.088,.083,-.012],[.177,.090,.085,-.012],[.222,.080,.078,-.013],[.252,.057,.058,-.014],[.274,.003,.008,-.016]];
  o(p,loft(T,r,40),'spiderRed');
