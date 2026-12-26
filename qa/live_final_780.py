@@ -59,9 +59,9 @@ def run(bundle):
    limit=time.monotonic()+815
    while time.monotonic()<limit:
     tick=time.monotonic();approx=max(0,tick-t0);c7,c8,c9=byid['c07'],byid['c08'],byid['c09']
-    if c7['at']+1<=approx<c7['deadline']+1:a_drop=True;omit_a=True
+    if c7['at']+2<=approx<c7['deadline']+1 and 'c07' in verified:a_drop=True;omit_a=True
     else:omit_a=False
-    if not guest_stopped and approx>=c8['at']+1:
+    if not guest_stopped and approx>=c8['at']+2 and 'c08' in verified:
      stop_guest();guest_stopped=True;log('LOCAL JOIN stopped during c08',round(approx,2))
     if guest_stopped and not guest_rejoined and approx>=c8['deadline']+1:
      b=start_guest();check(b['buildId']==a['buildId'],'guest restart version mismatch');resp=api('B','/api/join',{'role':'B','token':tokens['B']});check(resp['token']==tokens['B'],'guest token changed');new=state('B');check(new['startAt']==start and new['choiceSources'].get('c08')=='timeout','guest restart/default failed');guest_rejoined=True;log('LOCAL JOIN RECONNECTED',new['elapsed'])

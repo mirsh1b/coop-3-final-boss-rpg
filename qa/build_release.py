@@ -37,7 +37,9 @@ def collect(checkpoint=False, expected_duration=990, expected_cameos=8, expected
  if expected_story_sha:check(story_sha==expected_story_sha,'story differs from frozen authorized SHA');check(roles['A']['name']=='Бэтмен' and roles['B']['name']=='Робин','wrong roles');check('25+' in roles['B'].get('description','') or 'взросл' in roles['B'].get('description','').lower(),'adult Robin metadata missing');choices=sorted([c for sc in story['scenes'] for c in sc['choices']],key=lambda c:c['at']);check(len(choices)==12 and [x['owner'] for x in choices]==list('AB'*6),'wrong choices');beats=[b for sc in story['scenes'] for b in sc['beats']];split={}
  for b in beats:split[b['category']]=split.get(b['category'],0)+b['end']-b['at']
  desired={'action':765,'humor':135,'serious':90} if duration==990 else {'action':duration*.75,'humor':duration*.15,'serious':duration*.10};check(split==desired,'timing split mismatch '+str(split));cameos=[b['cameo'] for b in beats if b.get('cameo')];check(len(cameos) in ((3,4,8) if checkpoint else (expected_cameos,)),f'{expected_cameos} final cameo cues required');dialogue_rows=[d for sc in story['scenes'] for d in sc['dialogue']];dialogue={d['id']:d for d in dialogue_rows};check(len(dialogue)==len(dialogue_rows),'duplicate dialogue ids');
- if not checkpoint:check(len(dialogue)==expected_lines,f'final {expected_lines}-line story expected')
+ if not checkpoint:
+  check(len(dialogue)==expected_lines,f'final {expected_lines}-line story expected')
+  if expected_duration==990:check(len(beats)==83 and story.get('storyVersion')=='2.6' and len(story['endings'])==7,'v2.6 final story counts')
  errors=[];lines={}
  if 'web/audio/voice-manifest.json' in files:lines=json.loads(files['web/audio/voice-manifest.json']).get('lines',{})
  for id,d in dialogue.items():
@@ -50,7 +52,8 @@ def collect(checkpoint=False, expected_duration=990, expected_cameos=8, expected
  ogg=[n for n in files if n.startswith('web/audio/') and n.lower().endswith('.ogg')];
  if not checkpoint:
   check(not errors,'Voice integrity failures: '+', '.join(errors[:20]));check(all(files[n].startswith(b'OggS') for n in ogg),'invalid Ogg header');check(len({x.get('file') for x in lines.values()})==len(lines),'voice clips share unexpected file');
-  if expected_duration>=900:check(len(ogg)>=184,'long-form audio asset coverage incomplete');
+  if expected_duration==990:check(len(ogg)==193,'v2.6 requires exactly 193 validated Ogg assets')
+  elif expected_duration>=900:check(len(ogg)>=184,'long-form audio asset coverage incomplete');
   check(not re.search(r'(?i)\b(?:src|href)\s*=\s*["\']https?://',files['web/index.html'].decode()),'external HTML dependency')
  if checkpoint:files['QA_CHECKPOINT_NOT_RELEASE.txt']=b'Internal recovery checkpoint, not a final user release. Some lanes/assets may be incomplete.\n'
  check(len({n.casefold() for n in files})==len(files),'Windows case-insensitive path collision');check(all(safe(n) for n in files),'invalid Windows archive path')

@@ -95,7 +95,7 @@ def main(argv=None):
  ap=argparse.ArgumentParser();ap.add_argument('--host');ap.add_argument('--port',type=int,default=LOCAL_PORT);ap.add_argument('--web',type=Path,default=ROOT/'web');ap.add_argument('--no-open',action='store_true');args=ap.parse_args(argv)
  try:story=Story.load(args.web/'story.json');require((args.web/'index.html').is_file(),'missing web/index.html');build=build_metadata(args.web,story)
  except (OSError,ValueError,KeyError,TypeError) as e:print('Ошибка локальных файлов:',e);return 2
- print(f'ГОСТЕВОЙ ЗАПУСК {build["title"]} · {story.duration//60} мин · версия {build["buildId"][:12]}',flush=True)
+ print(f'ГОСТЕВОЙ ЗАПУСК {build["title"]} · {story.duration//60}:{story.duration%60:02d} · версия {build["buildId"][:12]}',flush=True)
  print('Оба ПК распаковывают один ZIP. Файлы фильма локальные; по Radmin только JSON состояния/выборов.',flush=True)
  while True:
   raw=args.host if args.host is not None else input('IPv4[:порт] ведущего из START.bat (Enter — выйти): ').strip()
