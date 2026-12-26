@@ -5,6 +5,8 @@ const TAU=Math.PI*2,C=(x,a,b)=>Math.max(a,Math.min(b,x)),L=(a,b,u)=>a+(b-a)*u,S=
 const HERO=['A','B'],ENEMY=['enemy1','enemy2','enemy3'],ALL=HERO.concat(ENEMY,'civilian',Array.from({length:6},(_,i)=>'ambient'+(i+1)));
 const blendYaw=(a,b,u,side=1)=>{u=C(u,0,1);const bend=.20*Math.sin(Math.PI*u)*side;return Math.atan2(L(Math.sin(a),Math.sin(b),u)+bend*Math.cos(a),L(Math.cos(a),Math.cos(b),u)-bend*Math.sin(a));};
 const OPP=id=>id==='A'?'B':'A',TYPE=b=>String(b?.type||'tension'),FOCUS=b=>HERO.includes(b?.focus)?b.focus:'both';
+const POV_RUN=new Set(['b75','b77','b79','b82']);
+const eventSubject=(e,id)=>e?(e.actor===id?e.target:e.target===id?e.actor:e.target):null;
 const eventsKinds=new Set(['strike','burst','impact','pass','thud']);
 const stage={
  dock:[[-4,-20],[-2,-16],[-1,-9],[-3,-3],[0,2],[-2,9],[1,17],[0,22]],
@@ -308,9 +310,31 @@ export function createAction(T,scene,actors,world,location){
        // Smooth overlapping cues, avoiding hard replacement of one event
        // by a second actor at the boundary of its anticipation window.
        for(const cue of cues)facing=blendYaw(facing,cue.yaw,cue.w,id==='A'||id==='enemy2'?-1:1);
+       // In the authored 90-second POV passage, performers acknowledge their
+       // partner with their actual body orientation, not a detached camera.
+       // During travel the hips retain the route; shoulders orient into the
+       // companion side. Existing contact/prop cues retain the stronger turn.
+       if(hero&&location==='roof'&&b.cameraMode==='firstPerson'){
+        const side=id==='A'?1:-1;
+        if(POV_RUN.has(bid)){facing=blendYaw(facing,yaw(q,pos[OPP(id)]),str*.58,side);}
+        else if(['b76','b78','b80'].includes(bid)){
+         const own=cues.reduce((m,c)=>Math.max(m,c.w),0);
+         if(bid==='b80')facing=blendYaw(facing,yaw(q,pos[OPP(id)]),str*.64*(1-own),side);
+         for(const e of [...action,...burstAction]){if(e.actor===id||e.target===id)continue;const subject=pos[eventSubject(e,id)];if(!subject)continue;
+          const age=time-e.time,w=S((age+.95)/.55)*S((.65-age)/.43)*str*.84*(1-own);facing=blendYaw(facing,yaw(q,subject),w,side);
+         }
+        }
+       }
       }
       r.root.rotation.y=facing;
-      footPose(T,r,id,q.ambient?{type:q.ambientType}:b,p,time,q.speed,q.distance,hit,inj);if(q.ambient&&q.panic){rotate(r,'head',.10*q.panic,(id.endsWith('1')?.44:-.35)*q.panic);rotate(r,'upperArmL',-.42*q.panic,0,-.17*q.panic);rotate(r,'lowerArmL',-.48*q.panic);}
+      footPose(T,r,id,q.ambient?{type:q.ambientType}:b,p,time,q.speed,q.distance,hit,inj);
+      if(hero&&id==='A'&&location==='roof'&&b.cameraMode==='firstPerson'&&POV_RUN.has(bid)){
+       // Higher compact running palms belong to the same rig and swing with
+       // its travelled distance; no floating or camera-only limbs.
+       const stride=Math.sin(q.distance/1.05*TAU+id.charCodeAt(0)),lift=str*S(q.speed/.55);
+       for(const side of ['L','R']){const sign=side==='L'?-1:1;arm(T,r,side,point(T,r,'torso',[sign*.255,.31+sign*.055*stride,.49+sign*.075*stride]),lift*.83,true);}
+      }
+      if(q.ambient&&q.panic){rotate(r,'head',.10*q.panic,(id.endsWith('1')?.44:-.35)*q.panic);rotate(r,'upperArmL',-.42*q.panic,0,-.17*q.panic);rotate(r,'lowerArmL',-.48*q.panic);}
       if(q.gliding&&id==='A'){let v=q.glideAmount,walkQ=Object.fromEntries(joints.filter(j=>r[j]?.quaternion).map(j=>[j,r[j].quaternion.clone()]));reset(r,base[id]);r.root.rotation.x=.46*v;rotate(r,'torso',.30,0,.045*Math.sin(time));rotate(r,'head',-.34,.03*Math.sin(time));for(let side of ['L','R']){rotate(r,'upperArm'+side,-.62,0,side==='L'?-1.30:1.30);rotate(r,'lowerArm'+side,-.24);rotate(r,'thigh'+side,side==='L'?-.88:-.69);rotate(r,'shin'+side,side==='L'?.92:.76)}for(let [j,qq] of Object.entries(walkQ))r[j].quaternion.slerp(qq,1-v);}
       const bridge=q.poseBridge,blend=bridge?.amount||0;if(blend>0){const walk=Object.fromEntries(joints.filter(j=>r[j]?.quaternion).map(j=>[j,r[j].quaternion.clone()]));reset(r,base[id]);ridePose(r,bridge.kind,b,p,time,hit,id);for(let [j,qq] of Object.entries(walk))r[j].quaternion.slerp(qq,1-blend);}
       let sy=sampledFootY(T,r,base[id].footSamples),rest=base[id].actualSole;if(!Number.isFinite(sy)||!Number.isFinite(rest)){sy=soleY(T,r);rest=base[id].sole;}if(Number.isFinite(sy)&&Number.isFinite(rest)){const ground=(location==='dock'||location==='street'||location==='road')?.010:.012;r.root.position.y+=C(ground+(q.y||0)-sy,-.44,.32)*(1-blend)*(q.gliding?0:1);}
@@ -416,8 +440,8 @@ export function createAction(T,scene,actors,world,location){
   let actionPoint=encounter&&pos[encounter.actor]&&pos[encounter.target]?[(pos[encounter.actor].x+pos[encounter.target].x)/2,1.19,(pos[encounter.actor].z+pos[encounter.target].z)/2]:center.slice();if(recent&&rigs[recent.target]){let p=rigs[recent.target].root.position;actionPoint=[p.x,Math.max(.35,p.y+.7),p.z]}if(cameoHint)actionPoint=cameoHint.position.slice();
   const firstPersonDrive=location==='road'&&pos[role]?.seated&&['b25','b50','b29'].includes(bid)&&p>.34&&p<.65;
   let fp=null;if((b.cameraMode==='firstPerson'||firstPersonDrive)&&rigs[role]){let r=rigs[role],head=point(T,r,'head',[0,.13,.075]),target=actionPoint.slice(),subject=null;if(firstPersonDrive){let mount=pos[role].record?.root,q=mount?.localToWorld(new T.Vector3(0,1.14,12));target=q?q.toArray():[head.x+Math.sin(r.root.rotation.y)*6,head.y-.15,head.z+Math.cos(r.root.rotation.y)*6];}
-    else if(encounter){subject=encounter.actor===role?encounter.target:encounter.target===role?encounter.actor:encounter.target;if(rigs[subject]?.root.visible)target=point(T,rigs[subject],'torso',[0,.31,.04]).toArray();}
-    else if(k==='rescue'){subject=OPP(role);target=point(T,rigs[subject],'torso',[0,.31,.04]).toArray();}
+    else if(encounter){subject=eventSubject(encounter,role);if(rigs[subject]?.root.visible)target=point(T,rigs[subject],'torso',[0,.31,.04]).toArray();}
+    else if(k==='rescue'||location==='roof'&&(POV_RUN.has(bid)||bid==='b80')){subject=OPP(role);target=point(T,rigs[subject],'torso',[0,.31,.04]).toArray();}
     else if(bid==='b83'){let rr=roofProps.relay||{x:1.1,y:1.32,z:15.6};target=[rr.x,rr.y??1.32,rr.z];}
     else{target=[head.x+Math.sin(r.root.rotation.y)*4.0,head.y-.20,head.z+Math.cos(r.root.rotation.y)*4.0];}
     fp={actor:role,focusActor:subject,position:head.toArray(),target,hands:{L:point(T,r,'handL',[0,-.046,0]).toArray(),R:point(T,r,'handR',[0,-.046,0]).toArray()},activeStrike:encounter?.style||null,driving:firstPersonDrive};}
