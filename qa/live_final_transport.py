@@ -23,10 +23,11 @@ def run(bundle,expected_duration):
   with zipfile.ZipFile(bundle) as z:check(z.testzip() is None,'ZIP CRC');z.extractall(hr);z.extractall(gr)
   hp,gp=port(),port()
   while hp==gp:gp=port()
-  base={'A':f'http://127.0.0.1:{hp}','B':f'http://127.0.0.1:{gp}'};clients={r:build_opener(ProxyHandler({})) for r in 'AB'};tokens={};calls=0;guest=None;glog=None;guest_stats=[];hostlog=tempfile.TemporaryFile();host=subprocess.Popen([sys.executable,'-B','server.py','--port',str(hp)],cwd=hr,stdout=hostlog,stderr=subprocess.STDOUT)
+  base={'A':f'http://127.0.0.1:{hp}','B':f'http://127.0.0.1:{gp}'};clients={r:build_opener(ProxyHandler({})) for r in 'AB'};tokens={};calls=0;call_lock=threading.Lock();poll_pool=ThreadPoolExecutor(max_workers=2);guest=None;glog=None;guest_stats=[];hostlog=tempfile.TemporaryFile();host=subprocess.Popen([sys.executable,'-B','server.py','--port',str(hp)],cwd=hr,stdout=hostlog,stderr=subprocess.STDOUT)
   def api(role,path,body=None,expect=200,raw=False):
    nonlocal calls
-   calls+=1;req=Request(base[role]+path,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json'} if body is not None else {})
+   with call_lock:calls+=1
+   req=Request(base[role]+path,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json'} if body is not None else {})
    try:r=clients[role].open(req,timeout=4)
    except HTTPError as e:r=e
    with r:
@@ -48,6 +49,8 @@ def run(bundle,expected_duration):
     except subprocess.TimeoutExpired:guest.kill();guest.wait()
    glog.seek(0);text=glog.read().decode(errors='replace');glog.close();marker='Сетевой итог JSON: ';check(marker in text,'guest stats missing '+text[:300]);stats=json.loads(text.split(marker,1)[1].splitlines()[0]);check(stats['asset_proxy_bytes']==0 and set(stats['upstream_paths'])<={'/api/health','/api/join','/api/ready','/api/state','/api/choice','/api/leave'},'guest forwarded non-JSON asset');guest_stats.append(stats);log('GUEST JSON-ONLY',json.dumps(stats,ensure_ascii=False));guest=None;glog=None
   def state(r):return api(r,'/api/state?token='+tokens[r])
+  def timed_state(r):
+   sent=time.monotonic();packet=state(r);received=time.monotonic();return packet,sent,received
   def choose(r,cid,oid,expect=200):return api(r,'/api/choice',{'token':tokens[r],'id':cid,'option':oid},expect)
   try:
    a=wait('A');b=start_guest();check(a['buildId']==b['buildId'] and a['duration']==b['duration']==expected_duration,'local build mismatch');check(api('A','/build.json')==api('B','/build.json'),'local metadata mismatch');story=api('A','/api/story');check(story==api('B','/api/story'),'local guest story differs');raw=json.loads((hr/'web/story.json').read_text());rows=sorted([c for sc in raw['scenes'] for c in sc['choices']],key=lambda c:c['at']);byid={c['id']:c for c in rows};check(len(rows)==12 and 'endings' not in story,'story privacy/count')
@@ -57,7 +60,7 @@ def run(bundle,expected_duration):
    api('B','/story.json',expect=404);api('B','/api/unknown',expect=404);log('RECOVERY BUILD',a['buildId'],'zip_sha256',hashlib.sha256(Path(bundle).read_bytes()).hexdigest(),'story_sha256',hashlib.sha256((hr/'web/story.json').read_bytes()).hexdigest(),'guest_local_asset_bytes',asset_bytes)
    for r in 'AB':tokens[r]=api(r,'/api/join',{'role':r,'name':'Live QA '+r})['token']
    check(tokens['A']!=tokens['B'],'token collision');api('A','/api/ready',{'token':tokens['A']});check(state('A')['phase']=='lobby','started before both ready');rb=api('B','/api/ready',{'token':tokens['B']})['state'];start=rb['startAt'];t0=time.monotonic()+(start-rb['serverNow'])/1000;log(f'LIVE START {expected_duration}s',start)
-   manual={};verified=set();defaults=set();skews=[];maxskew=0;nextlog=-30;a_drop=False;a_rejoin=False;guest_stopped=False;guest_rejoined=False;late=False;visual_seen=False;fatal=set()
+   manual={};verified=set();defaults=set();skews=[];rtts=[];dispatch_skews=[];clock_errors=[];maxskew=0;nextlog=-30;a_drop=False;a_rejoin=False;guest_stopped=False;guest_rejoined=False;late=False;visual_seen=False;fatal=set()
    limit=time.monotonic()+expected_duration+35
    while time.monotonic()<limit:
     tick=time.monotonic();approx=max(0,tick-t0);c7,c8,c9=byid['c07'],byid['c08'],byid['c09']
@@ -67,9 +70,14 @@ def run(bundle,expected_duration):
      stop_guest();guest_stopped=True;log('LOCAL JOIN stopped during c08',round(approx,2))
     if guest_stopped and not guest_rejoined and approx>=c8['deadline']+1:
      b=start_guest();check(b['buildId']==a['buildId'],'guest restart version mismatch');resp=api('B','/api/join',{'role':'B','token':tokens['B']});check(resp['token']==tokens['B'],'guest token changed');new=state('B');check(new['startAt']==start and new['choiceSources'].get('c08')=='timeout','guest restart/default failed');guest_rejoined=True;log('LOCAL JOIN RECONNECTED',new['elapsed'])
-    states={r:state(r) for r in 'AB' if not(r=='A' and omit_a) and not(r=='B' and guest is None)};st=next(iter(states.values()));e=st['elapsed'];check(all(s['startAt']==start for s in states.values()),'start changed')
+    roles=[r for r in 'AB' if not(r=='A' and omit_a) and not(r=='B' and guest is None)]
+    pending={r:poll_pool.submit(timed_state,r) for r in roles};timed={r:f.result() for r,f in pending.items()};states={r:sample[0] for r,sample in timed.items()};st=next(iter(states.values()));e=st['elapsed'];check(all(s['startAt']==start for s in states.values()),'start changed')
+    for r,(packet,sent,received) in timed.items():
+     rtts.append(received-sent);canonical=min(expected_duration,max(0,(packet['serverNow']-start)/1000));err=abs(packet['elapsed']-canonical);clock_errors.append(err);check(err<.003,'canonical host time mismatch '+str((r,packet['serverNow'],start,packet['elapsed'],canonical)))
     if len(states)==2:
-     skew=abs(states['A']['elapsed']-states['B']['elapsed']);skews.append(skew);maxskew=max(maxskew,skew);check(skew<2,'state mismatch')
+     skew=abs(states['A']['elapsed']-states['B']['elapsed']);skews.append(skew);maxskew=max(maxskew,skew);dispatch_skews.append(abs(timed['A'][1]-timed['B'][1]));detail={r:{'serverNow':packet['serverNow'],'startAt':packet['startAt'],'elapsed':packet['elapsed'],'rtt_s':round(received-sent,4),'sent_s':round(sent-t0,4)} for r,(packet,sent,received) in timed.items()}
+     if skew>=.5:log('POLL SKEW DETAIL',round(skew,4),json.dumps(detail))
+     check(skew<2,'state mismatch '+json.dumps(detail))
     if a_drop and not a_rejoin and e>c7['deadline']+1.5:
      resp=api('A','/api/join',{'role':'A','token':tokens['A']});check(resp['token']==tokens['A'],'A reconnect token mismatch');a_rejoin=True;log('A REJOIN',e)
     for packet in states.values():
@@ -101,10 +109,13 @@ def run(bundle,expected_duration):
     if not late and e>c9['deadline']+.5:check(choose(c9['owner'],'c09',c9['options'][0]['id'],expect=409)['code']=='choice_closed','late accepted');late=True;log('LATE REJECT PASS',e)
     if e-nextlog>=30:log('PROGRESS',round(e,2),'choices',len(st['choices']),'max_skew_s',round(maxskew,3),'requests',calls);nextlog=e
     if st['phase']=='ended':
-     fa,fb=state('A'),state('B');check(fa['elapsed']==fb['elapsed']==expected_duration and fa['choices']==fb['choices'] and len(fa['choices'])==12,'final mismatch');check(defaults=={'c07','c08','c09'} and len(verified)==12,'default/window coverage '+str((defaults,verified)));check(a_rejoin and guest_rejoined and late and visual_seen,'missing live QA');check(fa['ending']['id']==fb['ending']['id'] and fa['ending']['text']!=fb['ending']['text'],'ending privacy');actual=time.monotonic()-t0;check(expected_duration-.5<=actual<=expected_duration+5,'wall time wrong');stop_guest();log(f'LIVE FINAL {expected_duration} PASS',json.dumps({'actual_elapsed_s':round(actual,3),'requests':calls,'choices':12,'manual':len(manual),'defaults':sorted(defaults),'windows_verified':len(verified),'max_skew_s':round(maxskew,3),'p95_skew_s':round(statistics.quantiles(skews,n=100)[94],3),'guest_restart_same_token':True,'ending_visual_privacy':True,'selected_fatal_ids':sorted(fatal),'guest_json_requests':sum(x['upstream_requests'] for x in guest_stats),'guest_json_bytes':sum(x['upstream_json_bytes'] for x in guest_stats),'guest_proxy_asset_bytes':0,'guest_local_asset_bytes':asset_bytes,'two_local_extractions':True},ensure_ascii=False));return
+     fa,fb=state('A'),state('B');check(fa['elapsed']==fb['elapsed']==expected_duration and fa['choices']==fb['choices'] and len(fa['choices'])==12,'final mismatch');check(defaults=={'c07','c08','c09'} and len(verified)==12,'default/window coverage '+str((defaults,verified)));check(a_rejoin and guest_rejoined and late and visual_seen,'missing live QA');check(fa['ending']['id']==fb['ending']['id'] and fa['ending']['text']!=fb['ending']['text'],'ending privacy');actual=time.monotonic()-t0;check(expected_duration-.5<=actual<=expected_duration+5,'wall time wrong');stop_guest();log(f'LIVE FINAL {expected_duration} PASS',json.dumps({'actual_elapsed_s':round(actual,3),'requests':calls,'choices':12,'manual':len(manual),'defaults':sorted(defaults),'windows_verified':len(verified),'max_skew_s':round(maxskew,3),'p95_skew_s':round(statistics.quantiles(skews,n=100)[94],3),'poll_mode':'parallel_independent','max_rtt_s':round(max(rtts),4),'p95_rtt_s':round(statistics.quantiles(rtts,n=100)[94],4),'max_dispatch_difference_s':round(max(dispatch_skews),4),'max_canonical_clock_error_s':round(max(clock_errors),4),'guest_restart_same_token':True,'ending_visual_privacy':True,'selected_fatal_ids':sorted(fatal),'guest_json_requests':sum(x['upstream_requests'] for x in guest_stats),'guest_json_bytes':sum(x['upstream_json_bytes'] for x in guest_stats),'guest_proxy_asset_bytes':0,'guest_local_asset_bytes':asset_bytes,'two_local_extractions':True},ensure_ascii=False));return
     time.sleep(max(0,.2-(time.monotonic()-tick)))
    raise RuntimeError('live recovery timeout')
+  except Exception as exc:
+   log('LIVE FINAL FAILURE',type(exc).__name__,str(exc));raise
   finally:
+   poll_pool.shutdown(wait=True,cancel_futures=True)
    try:stop_guest()
    finally:
     host.terminate()
