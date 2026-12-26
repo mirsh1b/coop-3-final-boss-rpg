@@ -28,6 +28,18 @@ for(const s of story.scenes){
  }
  if(s.location==='roof'&&s.beats.some(b=>b.id==='b75')){
   const start=s.beats.find(b=>b.id==='b75').at,end=s.beats.find(b=>b.id==='b83').end;check(end-start===90,'first-person mission exactly90 seconds');
+  // The earlier event-window samples missed wrap-around shoulder turns and a
+  // short high-frequency gait between authored beats. Check every mission
+  // frame at 60Hz with the same strict joint/root thresholds, both performers.
+  let wholePrev=null,wholePositions=null,wholeMax={root:0,head:0,torso:0,limb:0,step:0};out.wholeMissionMotionFrames=0;
+  for(let n=0;n<90*60;n++){const t=start+n/60,o=action.update(input(s,t,H[n%2])),now=Object.fromEntries(H.map(id=>[id,quat(actors[id])]));out.wholeMissionMotionFrames++;
+   if(wholePrev)for(const id of H){let step=new T.Vector3(...o.positions[id]).distanceTo(new T.Vector3(...wholePositions[id]));wholeMax.step=Math.max(wholeMax.step,step);check(step<.24,'whole POV mission root step '+id+' '+t+' '+step);for(const k of Object.keys(now[id])){let a=now[id][k].angleTo(wholePrev[id][k]),label=k==='root'?'root':k==='head'?'head':k==='torso'?'torso':'limb';wholeMax[label]=Math.max(wholeMax[label],a);check(a<(label==='root'?.80:label==='head'?.45:label==='torso'?.58:.90),'whole POV mission motion '+id+' '+k+' '+t+' '+a);}}
+   wholePrev=now;wholePositions=o.positions;
+  }out.wholeMissionMaxima=wholeMax;
+  for(const time of [865,892])for(const id of H){const r=actors[id],other=id==='A'?'B':'A',h=action.update(input(s,time,id)).cameraHints.firstPerson,subject=new T.Vector3(...h.target).sub(new T.Vector3(...h.position)),yaw=Math.atan2(subject.x,subject.z)-r.root.rotation.y;check(h.focusActor===other&&Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))<1.10,'authored partner glance physically in body-facing range '+time+id);if(id==='A')for(let side of ['L','R']){let palm=r.root.worldToLocal(r['hand'+side].localToWorld(new T.Vector3(0,-.046,0)));check(palm.y>1.0&&palm.z>.32,'actual higher running hand visible area '+time+side);}}
+  for(const id of H)for(const t of [861.2,869.8,886.2,894.8,910.1])check(action.update(input(s,t,id)).cameraHints.firstPerson.focusActor==null,'POV returns to actual route between glances '+t+id);
+  for(const t of [879,880]){const r=actors.B,h=action.update(input(s,t,'B')).cameraHints.firstPerson,d=new T.Vector3(...h.target).sub(new T.Vector3(...h.position)),yaw=Math.atan2(d.x,d.z)-r.root.rotation.y;check(h.focusActor==='A'&&Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw)))<1.50,'support performer smoothly faces real partner '+t);}
+
   for(let n=0;n<90*30;n++){let t=start+n/30,id=H[n%2],o=action.update(input(s,t,id)),f=o.cameraHints.firstPerson,r=actors[id];out.firstPersonFrames++;const expected=r.head.localToWorld(new T.Vector3(0,.13,.075));check(f?.actor===id,'first-person owns actual role '+id+' '+t);check(f?.position?.every(Number.isFinite)&&new T.Vector3(...f.position).distanceTo(expected)<.001,'POV actual head anchor '+id+' '+t);check(f?.target?.every(Number.isFinite)&&new T.Vector3(...f.position).distanceTo(new T.Vector3(...f.target))>.15,'POV finite focal subject '+id+' '+t);
    for(let side of ['L','R']){let palm=r['hand'+side].localToWorld(new T.Vector3(0,-.046,0));check(f?.hands?.[side]?.every(Number.isFinite)&&new T.Vector3(...f.hands[side]).distanceTo(palm)<.001,'POV actual own palm '+id+side+' '+t);}out.firstPersonChecks+=5;
   }
