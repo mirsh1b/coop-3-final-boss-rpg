@@ -219,7 +219,31 @@ function interiorOffice(b,x,z,side,kind='office'){
  b.box('steel',x+side*1.50,1.12,z-1.20,.12,1.9,.98);for(let q of [-1,0,1]){b.box('wood',x+side*1.39,.94+q*.48,z-1.20,.21,.045,.94);b.box(q%2?'cream':'cardboard',x+side*1.36,.98+q*.48,z-1.17,.23,.24,.31);}
  b.sign(kind==='station'?'СПРАВОЧНАЯ':'ДИСПЕТЧЕР',front-side*.095,2.43,z,2.80,.36,-side*PI/2,'#303a43','#e4dfd1');b.box('neonCyan',front-side*.10,2.66,z,.065,.044,2.75);
 }
-function warehouse(b){b.box('floor',0,-.2,0,38,.4,62);for(let s of [-1,1]){b.box('brick',s*17.9,1.7,0,.75,3.4,62);b.box('wall',s*18,4.82,0,.55,2.84,62);b.box('wall',s*18,9.20,0,.55,1.44,62);for(let z=-26;z<27;z+=7){b.box('steel',s*16.85,4.8,z,.45,9.6,.52);b.box('wall',s*18,7.50,z+6.05,.55,2.5,1.72);b.box('architecturalGlass',s*17.93,7.5,z+2.6,.065,2.0,4.8);b.box('stone',s*17.82,6.43,z+2.6,.32,.17,4.9);b.box('stone',s*17.82,8.56,z+2.6,.32,.17,4.9);for(let j=-1;j<=1;j++)b.box('steel',s*17.43,7.5,z+2.6+j*1.15,.08,2.1,.07)}for(let z=-24,j=0;z<=24;z+=6,j++){if(s<0&&j===2||s>0&&j===6){interiorOffice(b,s*13.0,z,s);continue;}rack(b,s*10.9,z,438+j*51+s);if(j%2===0)rack(b,s*14.75,z,830+j*30+s);if(j%3===0){pallet(b,s*8.8,z);crate(b,s*8.8,z,.15)}}for(let j=0;j<6;j++){let zz=-31+j*12;skylineBlock(b,s*(27+j%2*4),zz,-.25,8.9,10.8,14+j%4*4,3270+j*17+s)}b.box('yellow',s*7.8,.016,0,.105,.017,59);b.box('steel',s*15.05,6.4,0,3.5,.15,50);for(let z=-24;z<25;z+=1.4)b.box('steel',s*13.4,7,z,.06,1.0,.06);b.box('steel',s*13.4,7.52,0,.1,.07,50)}b.box('wall',0,10.15,0,36.4,.3,61.8);for(let z=-28;z<=28;z+=7){b.box('steel',0,9.65,z,35.8,.24,.35);for(let s of [-1,1]){b.beam('steel',[0,9.65,z],[s*17.8,9.15,z],.17);b.beam('steel',[s*2,9.65,z],[s*8.4,8.8,z],.15);b.beam('steel',[s*8.4,8.8,z],[s*15.6,9.65,z],.15);b.box('darkmetal',s*4.5,8.4,z,3.2,.16,.72);b.box('cold',s*4.5,8.29,z,2.9,.085,.55)}if(z%14===0)fan(b,0,8.2,z)}for(let s of [-1,1]){b.box('brick',0,2,s*30.4,36,4,.72);b.box('wall',0,7.2,s*30.4,36,6.4,.52);for(let x of [-11,0,11]){b.box('darkmetal',x,2.4,s*30,s*0+5.9,4.6,.28);for(let j=0;j<19;j++)b.box('steel',x,.35+j*.225,s*29.84,5.65,.095,.07)}}b.sign('ГОТЭМСКИЙ СКЛАД',0,6.0,29.88,4.2,.85,PI);puddles(b,827,25,15,53);b.lamp(-4.5,8,-7,0xbce7ff,88,16);b.lamp(4.5,8,7,0xf2cda4,96,16)}
+// Fixed hardware on the public-facing warehouse racks. Use existing batched
+// box/beam materials only: no textures, scene nodes or interactive anchors.
+function warehouseRackFace(b,x,z,side,bay){
+ const face=x-side*1.04,end=z-2.47,cy=3.42,cz=z-1.73;
+ // A dark enamel bay marker with a painted digit and a left/right aisle band.
+ // Stencil segments are shared box instances rather than a texture per bay.
+ b.box('darkmetal',face,cy,cz,.024,.52,.70);
+ b.box('yellow',face-side*.016,cy,cz-.27,.010,.46,.046);
+ if(side>0)b.box('yellow',face-side*.016,cy,cz-.20,.010,.46,.024);
+ const mask=[0,6,91,79,102,109,125,7,127,111][bay];
+ const strokes=[[0,.18,true],[.082,.088,false],[.082,-.088,false],[0,-.18,true],[-.082,-.088,false],[-.082,.088,false],[0,0,true]];
+ for(let j=0;j<7;j++)if(mask&(1<<j)){const [hz,hy,bar]=strokes[j];
+   b.box('cream',face-side*.019,cy+hy,cz+side*(hz+.034),.010,bar?.034:.137,bar?.138:.032);
+ }
+ // Closed rack end: an X brace behind the uprights, a battered kick guard
+ // and foot plates remain within the original storage bay footprint.
+ b.beam('steel',[x-.84,.34,end],[x+.84,1.74,end],.055);
+ b.beam('steel',[x+.84,.34,end+.07],[x-.84,1.74,end+.07],.055);
+ for(const d of [-1,1]){
+   b.box('steel',x+d*.90,.038,end,.25,.068,.23);
+   b.box('yellow',x+d*.90,.36,end,.17,.56,.15);
+   b.box('darkmetal',x+d*.90,.42,end-.079,.17,.075,.012);
+ }
+}
+function warehouse(b){b.box('floor',0,-.2,0,38,.4,62);for(let s of [-1,1]){b.box('brick',s*17.9,1.7,0,.75,3.4,62);b.box('wall',s*18,4.82,0,.55,2.84,62);b.box('wall',s*18,9.20,0,.55,1.44,62);for(let z=-26;z<27;z+=7){b.box('steel',s*16.85,4.8,z,.45,9.6,.52);b.box('wall',s*18,7.50,z+6.05,.55,2.5,1.72);b.box('architecturalGlass',s*17.93,7.5,z+2.6,.065,2.0,4.8);b.box('stone',s*17.82,6.43,z+2.6,.32,.17,4.9);b.box('stone',s*17.82,8.56,z+2.6,.32,.17,4.9);for(let j=-1;j<=1;j++)b.box('steel',s*17.43,7.5,z+2.6+j*1.15,.08,2.1,.07)}for(let z=-24,j=0;z<=24;z+=6,j++){if(s<0&&j===2||s>0&&j===6){interiorOffice(b,s*13.0,z,s);continue;}rack(b,s*10.9,z,438+j*51+s);warehouseRackFace(b,s*10.9,z,s,j+1);if(j%2===0)rack(b,s*14.75,z,830+j*30+s);if(j%3===0){pallet(b,s*8.8,z);crate(b,s*8.8,z,.15)}}for(let j=0;j<6;j++){let zz=-31+j*12;skylineBlock(b,s*(27+j%2*4),zz,-.25,8.9,10.8,14+j%4*4,3270+j*17+s)}b.box('yellow',s*7.8,.016,0,.105,.017,59);b.box('steel',s*15.05,6.4,0,3.5,.15,50);for(let z=-24;z<25;z+=1.4)b.box('steel',s*13.4,7,z,.06,1.0,.06);b.box('steel',s*13.4,7.52,0,.1,.07,50)}b.box('wall',0,10.15,0,36.4,.3,61.8);for(let z=-28;z<=28;z+=7){b.box('steel',0,9.65,z,35.8,.24,.35);for(let s of [-1,1]){b.beam('steel',[0,9.65,z],[s*17.8,9.15,z],.17);b.beam('steel',[s*2,9.65,z],[s*8.4,8.8,z],.15);b.beam('steel',[s*8.4,8.8,z],[s*15.6,9.65,z],.15);b.box('darkmetal',s*4.5,8.4,z,3.2,.16,.72);b.box('cold',s*4.5,8.29,z,2.9,.085,.55)}if(z%14===0)fan(b,0,8.2,z)}for(let s of [-1,1]){b.box('brick',0,2,s*30.4,36,4,.72);b.box('wall',0,7.2,s*30.4,36,6.4,.52);for(let x of [-11,0,11]){b.box('darkmetal',x,2.4,s*30,s*0+5.9,4.6,.28);for(let j=0;j<19;j++)b.box('steel',x,.35+j*.225,s*29.84,5.65,.095,.07)}}b.sign('ГОТЭМСКИЙ СКЛАД',0,6.0,29.88,4.2,.85,PI);puddles(b,827,25,15,53);b.lamp(-4.5,8,-7,0xbce7ff,88,16);b.lamp(4.5,8,7,0xf2cda4,96,16)}
 function group(T,p,x=0,y=0,z=0){let o=new T.Group();o.position.set(x,y,z);p.add(o);return o}
 function bevel(T,w,h,d,r=.055){r=Math.min(r,w*.2,h*.2,d*.2);let a=w/2-r,c=h/2-r,s=new T.Shape();s.moveTo(-a,-c);s.lineTo(a,-c);s.lineTo(a,c);s.lineTo(-a,c);s.closePath();let dep=d-2*r,g=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:3,steps:1});g.translate(0,0,-dep/2);return g}
 // A rounded shoulder and recessed, staggered tread are one indexed tire mesh.
