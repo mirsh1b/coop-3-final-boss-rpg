@@ -3,7 +3,7 @@
  */
 import {getActionEvents} from './action.js';
 const LOCATIONS=Object.freeze(['dock','street','warehouse','road','terminal','roof']);
-const FX=Object.freeze({batmobile_accel:.74,scooter_motor:.55,gyro_roll:.51,wheel_gravel:.57,comic_bump:.49,vault:.59,strike:.65,burst:.79,impact:.83,pass:.49,thud:.89,foot:.43,chase:.55,vehicle:.57,door:.64,alarm:.54,wind:.46,transition:.63,choice_open:.47,choice_commit:.40});
+const FX=Object.freeze({metal_rattle:.57,cart_roll:.63,gate_slide:.59,batmobile_accel:.74,scooter_motor:.55,gyro_roll:.51,wheel_gravel:.57,comic_bump:.49,vault:.59,strike:.65,burst:.79,impact:.83,pass:.49,thud:.89,foot:.43,chase:.55,vehicle:.57,door:.64,alarm:.54,wind:.46,transition:.63,choice_open:.47,choice_commit:.40});
 const ROOM=Object.freeze({dock:.045,street:.035,warehouse:.14,road:.018,terminal:.13,roof:.028});
 const LOOK_AHEAD=.095,LATE_FX=.22,SEEK_THRESHOLD=.48;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));const number=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;
