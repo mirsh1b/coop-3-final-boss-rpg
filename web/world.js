@@ -330,6 +330,105 @@ function fenderArch(T,side,z0){
 function signedPush(a,b,c,d,e,s){if(s>0)a.push(b,c,d,c,e,d);else a.push(b,d,c,c,d,e)}
 function dashHullGeo(T,stations){const p=[],uv=[],idx=[],N=28;for(let j=0;j<stations.length;j++){let[x,y,z,ry,rz]=stations[j];for(let q=0;q<=N;q++){let a=TAU*q/N;p.push(x,y+ry*Math.cos(a),z+rz*Math.sin(a));uv.push(j/(stations.length-1),q/N)}}for(let j=0;j<stations.length-1;j++)for(let q=0;q<N;q++){let a=j*(N+1)+q,b=a+1,c=a+N+1,d=c+1;idx.push(a,b,d,a,d,c)}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 function columnShellGeo(T){const a=[[.039,.028],[.049,.030],[.062,.056],[.073,.100],[.087,.171],[.103,.236],[.106,.266],[.074,.271]].map(([r,y])=>new T.Vector2(r,y));let g=new T.LatheGeometry(a,40);g.rotateX(PI/2);g.computeVertexNormals();return g}
+// Local trim meshes use the same material buckets as their parent shell.
+// These are purely decorative surfaces: no contacts or animated pivots here.
+function vehicleCurve(T,points,r=.012){
+ return new T.TubeGeometry(new T.CatmullRomCurve3(points.map(q=>new T.Vector3(...q)),false,'centripetal'),Math.max(8,points.length*5),r,5,false);
+}
+function vehiclePane(T,points){
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));
+ g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();return g;
+}
+function wheelOpeningTrim(T,s,x,y,z,r=.405){
+ const p=[],uv=[],idx=[],N=24;
+ for(let i=0;i<=N;i++){
+  const a=PI*i/N;
+  for(let j=0;j<2;j++){const rad=r+j*.043;p.push(s*x,y+rad*Math.sin(a),z+rad*Math.cos(a));uv.push(i/N,j);}
+ }
+ for(let i=0;i<N;i++){const a=i*2,b=a+1,c=a+2,d=a+3;if(s>0)idx.push(a,c,b,b,c,d);else idx.push(a,b,c,b,d,c);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+function compactFender(T,x,y,z,r,halfWidth){
+ const p=[],uv=[],idx=[],N=24,M=8;
+ for(let i=0;i<=N;i++){
+  const a=.27+(PI-.54)*i/N;
+  for(let j=0;j<=M;j++){const u=j/M,rad=r+.017*Math.sin(u*PI)*Math.sin(a);p.push(x+(u*2-1)*halfWidth,y+rad*Math.sin(a),z+rad*Math.cos(a));uv.push(j/M,i/N);}
+ }
+ for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+1,c=a+M+1,d=c+1;idx.push(a,b,c,b,d,c);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+function autoSurfaceDetail(T,put,rb,kind,half,l,roof){
+ const bat=kind==='batmobile',simple=kind==='car',line=(m,pts,r=.012)=>put(vehicleCurve(T,pts,r),m,0,0,0);
+ for(const s of [-1,1]){
+  if(bat){
+   // A narrow shoulder highlight and dark body shut-lines, distinct from
+   // the wheel arches and cabin glazing. No changes to the stylized fin.
+   line('batTrim',[[s*.34,.805,.89],[s*.38,.87,1.19],[s*.40,.829,1.67],[s*.33,.648,2.25],[s*.23,.515,2.60]],.009);
+   line('black',[[s*.99,.69,-.74],[s*1.03,.67,-.38],[s*1.05,.64,.15],[s*1.01,.70,.70]],.011);
+   rb('batTrim',s*1.04,.46,.13,.025,.040,1.38,.006);
+   rb('amberLamp',s*1.12,.54,1.35,.025,.045,.15,.007);
+   rb('redLamp',s*.89,.48,-2.54,.065,.045,.15,.007);
+  }else{
+   const edge=half+.045;
+   for(const z of [-l*.64,l*.64])put(wheelOpeningTrim(T,s,edge,.43,z),'black',0,0,0);
+   rb('darkmetal',s*edge,.44,-.06,.035,.075,1.53,.014);
+   line('black',[[s*edge,.58,-.06],[s*edge,.71,-.06],[s*edge,1.00,-.05]],.008);
+   line('black',[[s*edge,.58,-.06],[s*edge,.55,.57],[s*edge,.57,1.03]],.008);
+   rb('amberLamp',s*(half+.02),.67,l-.31,.035,.065,.17,.008);
+   rb('darkmetal',s*.69,.69,l-.015,.42,.21,.067,.028);
+   rb('cold',s*.69,.70,l+.022,.32,.115,.026,.014);
+   rb('amberLamp',s*.85,.655,l+.027,.09,.045,.026,.006);
+   rb('black',s*.72,.70,-l-.015,.49,.15,.065,.018);
+   rb('redLamp',s*.76,.718,-l-.052,.29,.085,.023,.009);
+   rb('whiteLamp',s*.56,.718,-l-.052,.075,.075,.023,.007);
+   if(!simple){
+    // Tapered cabin side windows, within original pillars and sill;
+    // cargo-side pressed panel, rubber bumper and handle recess.
+    const xx=s*(half-.025);
+    put(vehiclePane(T,[[xx,1.035,-.01],[xx,1.035,1.21],[xx,roof-.135,1.035],[xx,roof-.135,-.01]]),'glass',0,0,0);
+    line('darkmetal',[[xx,roof-.125,-.01],[xx,roof-.125,.53],[xx,roof-.125,1.035]],.018);
+    rb('darkmetal',xx,1.045,.56,.05,.055,1.20,.012);
+    const sx=s*.971;
+    line('batTrim',[[sx,.76,-1.99],[sx,.74,-1.31],[sx,.74,-.70],[sx,.79,-.26]],.008);
+    line('batTrim',[[sx,.79,-.26],[sx,1.25,-.25],[sx,1.77,-.27]],.008);
+    line('batTrim',[[sx,1.77,-.27],[sx,1.79,-1.12],[sx,1.77,-1.99]],.008);
+    line('batTrim',[[sx,1.77,-1.99],[sx,1.25,-2.00],[sx,.76,-1.99]],.008);
+    rb('darkmetal',s*.989,1.12,-.38,.027,.080,.19,.014);rb('chrome',s*1.004,1.12,-.38,.018,.031,.13,.005);
+    rb('batTrim',s*.991,.51,-1.23,.036,.10,1.75,.010);
+    rb('chrome',s*.76,.66,-l-.055,.035,.28,.025,.006);
+   }else{
+    line('darkmetal',[[s*.81,1.07,-1.08],[s*.79,1.47,-.80],[s*.78,1.47,.31]],.014);
+    line('chrome',[[s*.84,1.061,-.72],[s*.85,1.06,-.10],[s*.84,1.061,.61]],.006);
+    line('batTrim',[[s*.36,.843,.45],[s*.40,.798,.98],[s*.36,.741,1.35],[s*.27,.604,1.85]],.008);
+   }
+  }
+  if(!simple){
+   // Passenger trim and the lower cabin door pocket remain below eye
+   // and reach anchors, with narrow seams rather than bulky new silhouettes.
+   rb('black',s*(half-.27),.745,.56,.055,.12,.43,.018);
+   rb('satinTrim',s*(half-.285),.795,.49,.025,.025,.29,.006);
+   line('leatherSeam',[[s*(half-.205),.928,.15],[s*(half-.205),.934,.48],[s*(half-.205),.928,.83]],.004);
+  }
+ }
+ if(!bat){
+  rb('darkmetal',0,.46,l+.020,1.56,.20,.091,.022);
+  rb('black',0,.62,l+.042,.83,.21,.065,.018);
+  for(let j=0;j<5;j++)rb('chrome',0,.556+j*.032,l+.082,.76,.010,.015,.003);
+  rb('black',0,.47,-l-.037,.49,.135,.036,.012);rb('cream',0,.47,-l-.06,.40,.093,.017,.007);
+  for(let j=0;j<6;j++)rb('darkmetal',-.125+j*.05,.47,-l-.07,.031,.031,.007,.002);
+  if(!simple){
+   rb('darkmetal',0,.41,-l-.047,1.70,.16,.13,.023);
+   rb('black',0,1.34,-l-.032,.028,1.05,.021,.004);
+   for(const s of [-1,1]){rb('black',s*.43,1.39,-l-.044,.73,.60,.028,.022);rb('window',s*.43,1.39,-l-.061,.66,.52,.014,.016);}
+   rb('chrome',.112,1.06,-l-.052,.25,.04,.027,.007);
+  }
+ }
+ if(!simple){
+  rb('black',.52,1.046,.874,.42,.10,.018,.008);
+  rb('dashLeather',.52,1.047,.860,.39,.082,.021,.012);
+  rb('satinTrim',.52,1.033,.847,.105,.018,.012,.003);
+ }
+}
 function auto(b,parent,x,z,kind='van'){const T=b.T,bat=kind==='batmobile',simple=kind==='car',p=group(T,parent,x,0,z);p.name=bat?'Original fan-film Batmobile':simple?'Fictional road car':'Original ivory van';let body=bat?'batCar':simple?'carBlue':'cream',half=bat?1.05:.94,l=bat?2.7:simple?2:2.37,tail=bat?-.35:-.04,roof=bat?1.72:simple?1.48:2;
 function put(g,m,x,y,z,w=1,h=w,d=w,rx=0,ry=0,rz=0){return b.loose(g,m,p,x,y,z,w,h,d,rx,ry,rz)}
 function rb(m,x,y,z,w,h,d,r=.06){return put(bevel(T,w,h,d,r),m,x,y,z)}
@@ -365,10 +464,60 @@ if(!bat)put('plane','glass',0,(roof+1.1)*.5,1.20,half*1.77,roof-1.08,1,-.27);els
  b.loose(columnShellGeo(T),'dashLeather',column);b.loose('round','satinTrim',column,0,0,.046,.069,.041,.069,PI/2);b.loose('round','darkmetal',column,0,0,.19,.176,.039,.176,PI/2);b.loose('smooth','dashLeather',column,0,-.013,.228,.226,.173,.155);
  b.loose('round','satinTrim',steer,0,0,.043,.045,.094,.045,PI/2);
  b.loose(new T.TorusGeometry(.177,.029,16,56),'steerLeather',steer);b.loose(new T.TorusGeometry(.174,.0024,6,56),'leatherSeam',steer,0,0,-.0265);for(let j=0;j<3;j++){let a=j*TAU/3,q=group(T,steer);q.rotation.z=a;b.loose(panel(T,[[-.018,.041],[.018,.041],[.026,.12],[.042,.157],[-.042,.157],[-.026,.12]],.019,.005),'satinTrim',q,0,0,-.009);b.loose('box','darkmetal',q,0,.105,-.017,.015,.065,.006);b.loose('sphere','black',q,0,.159,-.003,.045,.027,.035);}b.loose('round','satinTrim',steer,0,0,-.005,.132,.029,.132,PI/2);b.loose('smooth','steerLeather',steer,0,0,-.025,.112,.112,.033);b.loose('round','batAccent',steer,0,0,-.046,.029,.009,.029,PI/2);
+autoSurfaceDetail(T,put,rb,kind,half,l,roof);
 if(bat){rb('black',0,.35,-2.66,1.49,.13,.19,.04);for(let s of [-1,1]){put('round','steel',s*.28,.34,-2.77,.16,.10,.16,PI/2);put('round','black',s*.28,.34,-2.831,.108,.02,.108,PI/2)}}let wheels=[];for(let s of [-1,1])for(let q of [-l*.64,l*.64])wheels.push(wheel(b,p,s*half,.43,q,bat?.93:.79,bat?.35:.24,s));let seats={A:[-.51,-.17,.20],B:[.51,-.17,.20]};p.userData.seats=seats;p.userData.steering=steer;mergeRigid(T,p);return{root:p,wheels,seats,steering:steer,dimensions:[bat?2.5:2.0,roof+.1,l*2],interiorCamera:{front:[0,1.47,1.18],side:[-1.17,1.45,.26],chase:[0,2.15,-5.1]}}}
 const van=(b,p,x,z)=>auto(b,p,x,z,'van'),car=(b,p,x,z)=>auto(b,p,x,z,'car'),batmobile=(b,p,x,z)=>auto(b,p,x,z,'batmobile');
-function scooter(b,x,z){let T=b.T,p=group(T,b.root,x,0,z);p.name='Original Batscooter';const put=(m,x,y,z,w,h,d,r=.05)=>b.loose(bevel(T,w,h,d,r),m,p,x,y,z);put('batCar',0,.47,-.02,.54,.37,1.63,.085);put('batCar',0,.66,-.48,.61,.36,.77,.11);put('seat',0,.86,-.16,.39,.14,.98,.061);put('batTrim',0,.52,.56,.50,.36,.68);put('batCar',0,.77,.79,.43,.58,.47);put('amberLamp',0,.91,1.01,.31,.095,.039,.014);put('redLamp',0,.68,-.90,.35,.08,.036);for(let s of [-1,1]){put('darkmetal',s*.305,.39,.13,.24,.11,.60);put('batAccent',s*.335,.448,.13,.17,.013,.43,.005)}const h=group(T,p,0,1.13,.69);b.loose('round','steel',p,0,.94,.75,.09,.49,.09,-.24);b.loose('round','steel',h,0,0,0,.048,.69,.048,0,0,PI/2);for(let s of [-1,1])b.loose('round','rubber',h,s*.34,0,0,.069,.17,.069,0,0,PI/2);let wheels=[wheel(b,p,0,.32,-.82,.64,.19),wheel(b,p,0,.32,.81,.64,.19)],seats={A:[0,-.045,-.12],B:[0,-.045,-.12]},grips={L:[-.34,1.13,.69],R:[.34,1.13,.69]},feet={L:[-.305,.454,.13],R:[.305,.454,.13]};p.userData.seats=seats;p.userData.grips=grips;mergeRigid(T,p);return{root:p,wheels,seats,handlebar:h,grips,feet,dimensions:[.84,1.2,2.24]}}
-function gyro(b,x,z){let T=b.T,p=group(T,b.root,x,0,z);p.name='Original Bat-gyroscooter';const put=(m,x,y,z,w,h,d,r=.03)=>b.loose(bevel(T,w,h,d,r),m,p,x,y,z);put('batCar',0,.115,0,.67,.19,.46,.046);put('batTrim',0,.192,0,.60,.046,.40,.025);for(let s of [-1,1]){put('rubber',s*.155,.224,0,.245,.023,.34,.016);put('batCar',s*.348,.205,0,.14,.22,.45,.044);put('amberLamp',s*.259,.171,.222,.12,.035,.027,.009)}let wheels=[wheel(b,p,-.392,.165,0,.33,.15,-1),wheel(b,p,.392,.165,0,.33,.15,1)],standing={A:[0,.236,0],B:[0,.236,0]},feet={L:[-.155,.236,0],R:[.155,.236,0]};p.userData.standing=standing;mergeRigid(T,p);return{root:p,wheels,standing,feet,dimensions:[.94,.34,.51]}}
+function scooter(b,x,z){
+ const T=b.T,p=group(T,b.root,x,0,z);p.name='Original Batscooter';
+ const put=(m,x,y,z,w,h,d,r=.05)=>b.loose(bevel(T,w,h,d,r),m,p,x,y,z);
+ const shell=(m,rings)=>b.loose(hull(T,rings),m,p);
+ // Rounded fairings taper at the ends instead of stacked cuboids. The
+ // existing pad, foot contact, axle centers and handle rig remain untouched.
+ shell('batCar',[[-.83,.18,.35,.57],[-.65,.27,.29,.68],[-.25,.285,.28,.67],[.29,.26,.30,.62],[.73,.19,.37,.54]]);
+ shell('batCar',[[-.87,.20,.51,.73],[-.68,.30,.49,.84],[-.42,.305,.49,.85],[-.17,.23,.49,.79],[.00,.16,.54,.73]]);
+ put('seat',0,.86,-.16,.39,.14,.98,.061);
+ put('batTrim',0,.52,.56,.50,.36,.68);
+ shell('batCar',[[.535,.17,.60,.94],[.70,.23,.51,1.055],[.89,.216,.51,1.05],[1.025,.16,.60,.98]]);
+ put('darkmetal',0,.91,1.013,.35,.139,.043,.018);put('amberLamp',0,.91,1.039,.31,.095,.028,.014);
+ put('darkmetal',0,.68,-.90,.40,.12,.043,.020);put('redLamp',0,.68,-.927,.34,.074,.025,.012);
+ for(const z of [-.82,.81])b.loose(compactFender(T,0,.32,z,.325,.125),'batCar',p);
+ for(let s of [-1,1]){
+  put('darkmetal',s*.305,.39,.13,.24,.11,.60);put('batAccent',s*.335,.448,.13,.17,.013,.43,.005);
+  for(let j=0;j<5;j++)put('black',s*.335,.454,.13+(j-2)*.072,.125,.003,.014,.001);
+  b.loose(vehicleCurve(T,[[s*.186,.58,-.79],[s*.266,.59,-.57],[s*.271,.55,-.24],[s*.22,.54,.24]],.010),'batTrim',p);
+  b.loose(vehicleCurve(T,[[s*.182,.863,-.57],[s*.188,.89,-.29],[s*.188,.89,.06],[s*.17,.87,.28]],.004),'leatherSeam',p);
+  put('batTrim',s*.275,.514,-.42,.035,.12,.25,.013);
+  put('amberLamp',s*.236,.70,.72,.025,.042,.17,.005);
+ }
+ const h=group(T,p,0,1.13,.69);
+ b.loose('round','steel',p,0,.94,.75,.09,.49,.09,-.24);
+ b.loose('round','steel',h,0,0,0,.048,.69,.048,0,0,PI/2);
+ b.loose(bevel(T,.20,.07,.17,.018),'darkmetal',h,0,.005,.01);
+ b.loose(bevel(T,.13,.025,.075,.009),'litWindowCool',h,0,.043,-.004);
+ for(let s of [-1,1]){
+  b.loose('round','rubber',h,s*.34,0,0,.069,.17,.069,0,0,PI/2);
+  for(const x of [.267,.414])b.loose('round','batTrim',h,s*x,0,0,.075,.013,.075,0,0,PI/2);
+ }
+ let wheels=[wheel(b,p,0,.32,-.82,.64,.19),wheel(b,p,0,.32,.81,.64,.19)],seats={A:[0,-.045,-.12],B:[0,-.045,-.12]},grips={L:[-.34,1.13,.69],R:[.34,1.13,.69]},feet={L:[-.305,.454,.13],R:[.305,.454,.13]};
+ p.userData.seats=seats;p.userData.grips=grips;mergeRigid(T,p);return{root:p,wheels,seats,handlebar:h,grips,feet,dimensions:[.84,1.2,2.24]}
+}
+function gyro(b,x,z){
+ const T=b.T,p=group(T,b.root,x,0,z);p.name='Original Bat-gyroscooter';
+ const put=(m,x,y,z,w,h,d,r=.03)=>b.loose(bevel(T,w,h,d,r),m,p,x,y,z);
+ put('batCar',0,.115,0,.67,.19,.46,.046);put('batTrim',0,.192,0,.60,.046,.40,.025);
+ put('darkmetal',0,.114,-.218,.55,.085,.041,.013);put('darkmetal',0,.114,.218,.55,.085,.041,.013);
+ put('batAccent',0,.219,.172,.078,.012,.045,.006);
+ for(let s of [-1,1]){
+  put('rubber',s*.155,.224,0,.245,.023,.34,.016);
+  for(let j=0;j<6;j++)put('black',s*.155,.235,-.137+j*.054,.18,.002,.013,.001);
+  b.loose(compactFender(T,s*.350,.165,0,.166,.074),'batCar',p);
+  put('batCar',s*.324,.16,0,.11,.17,.40,.025);
+  put('amberLamp',s*.259,.171,.222,.12,.035,.027,.009);put('redLamp',s*.259,.171,-.222,.12,.03,.026,.009);
+  put('batTrim',s*.28,.115,0,.03,.07,.24,.007);
+ }
+ let wheels=[wheel(b,p,-.392,.165,0,.33,.15,-1),wheel(b,p,.392,.165,0,.33,.15,1)],standing={A:[0,.236,0],B:[0,.236,0]},feet={L:[-.155,.236,0],R:[.155,.236,0]};
+ p.userData.standing=standing;mergeRigid(T,p);return{root:p,wheels,standing,feet,dimensions:[.94,.34,.51]}
+}
 function road(b){b.box('road',0,-.17,0,18.3,.34,188);asphalt(b,0,0,18.2,187.9);let r=rng(6138);for(let s of [-1,1]){b.box('road',s*12,-.18,0,7.2,.30,188);b.box('stone',s*8.75,.026,0,.36,.15,188);b.box('white',s*7.15,.011,0,.15,.018,188);b.box('yellow',s*.17,.012,0,.08,.018,188);for(let z=-88;z<=88;z+=5)b.box('white',s*3.6,.01,z,.1,.014,2.7);for(let z=-90;z<93;z+=3.5){b.box('steel',s*9.7,.45,z,.12,.92,.16);b.box('steel',s*9.68,.78,z+1.5,.18,.18,3.54)}for(let z=-80;z<=82;z+=18)pole(b,s*10.4,z,7.8,s);for(let z=-72;z<80;z+=11)tree(b,s*(13+r()*3.5),z,600+z*s);b.box('olive',s*60,-.33,0,92,.5,190);for(let j=0;j<9;j++)tower(b,s*(25+r()*18),-78+j*19,-.7,7+r()*6,9+r()*7,11+r()*20,813+j*19+s);for(let z=24;z<=55;z+=2.6){b.box('steel',s*4.95,.36,z,.13,.72,.16);b.box('darkmetal',s*4.95,.085,z,.45,.17,.42);b.box('steel',s*4.95,.65,z+1.3,.12,.19,2.52)}b.sign('УЗКИЙ ПРОХОД',s*5.05,1.6,25,1.35,.72,-s*PI/2,'#615039');b.box('amberLamp',s*4.96,2.08,25,.2,.12,.17)}for(let z of [-71,72]){for(let s of [-1,1])b.box('concrete',s*11,2.5,z,1.02,5,2.75);b.box('concrete',0,5.49,z,31,.62,3.3);b.box('steel',0,5.2,z-1.4,30,.4,.25)}let v=van(b,b.root,-2.15,-9),ch=car(b,b.root,3.3,-17),bm=batmobile(b,b.root,-5.5,36),bs=scooter(b,-4.7,40),bg=gyro(b,4.2,40);bm.root.visible=bs.root.visible=bg.root.visible=false;let tr=[];for(let j=0;j<3;j++){let q=car(b,b.root,j===1?6.25:5.25,-71+j*58.5);q.root.rotation.y=PI;tr.push(q);b.anim.push(t=>{q.root.position.z=89-((t*3.35+j*59.33)%178);for(let w of q.wheels)w.rotation.y=t*4.4})}Object.assign(b.root.userData,{vehicle:v,chaseVehicle:ch,vehicles:[v,ch,...tr],batmobile:bm,batScooter:bs,batGyro:bg,specialVehicles:{batmobile:bm,batScooter:bs,batGyro:bg}});const sideBarrier=group(b.T,b.root,3.9,.55,43.5);sideBarrier.name='Fictional movable bent platform rail';b.loose('box','steel',sideBarrier,0,0,0,1.4,.11,.14,0,0,-.17);b.loose('box','yellow',sideBarrier,0,.065,.01,1.28,.075,.15,0,0,-.17);for(let q of [-.54,.54])b.loose('box','darkmetal',sideBarrier,q,-.26,0,.11,.67,.16,0,0,q*.18);b.root.userData.giantBarrier={root:sideBarrier,start:[3.9,.55,43.5],end:[4.7,.55,43.5]};b.root.userData.storyProps={...(b.root.userData.storyProps||{}),giantBarrier:b.root.userData.giantBarrier};puddles(b,810,29,16.3,172);b.lamp(-8.5,6.8,-18,0xffc089,74,14);b.lamp(8.5,6.8,20,0xffcc95,74,14)}
 function bench(b,x,z){for(let q of [-.9,0,.9])b.box('darkmetal',x,.26,z+q,.54,.52,.1);for(let i=0;i<4;i++)b.box('steel',x-.15+i*.1,.53,z,.10,.11,2.2);for(let i=0;i<3;i++)b.box('steel',x-.27,.68+i*.14,z,.07,.11,2.2)}
 function kiosk(b,x,z){b.box('darkmetal',x,.84,z,.80,1.69,.67);b.box('navy',x-.43,1.08,z,.07,.95,.62);b.box('window',x-.48,1.29,z,.022,.33,.41);b.box('black',x-.48,.86,z,.027,.12,.28);b.box('greenLamp',x-.48,1.58,z,.025,.054,.25);b.sign('БИЛЕТЫ',x-.497,1.30,z,.35,.22,-PI/2,'#273b45','#c3dbcd','ЭКРАН');for(let j=0;j<3;j++)b.box('steel',x-.505,1.05,z-.09+j*.09,.018,.045,.05);}
