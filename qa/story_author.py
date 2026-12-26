@@ -83,7 +83,7 @@ def branch(q,o,loc,at=None,conditional=False):
  if conditional and q['id'] in CONDITIONAL and o['id']=='b':
   ident,target,source,t,cause=CONDITIONAL[q['id']];b['fatal']=casualty(loc,ident,target,source,t,{q['id']:'b'},cause)
  return b
-def build():
+def _build_720():
  scenes=[];all_choices=[];beats_by_id={}
  times=(2,8,26,30,42,56,62,69,74,91,96)
  focus_shots={'action':['wide','track','shoulder'],'humor':['two','hero'],'serious':['dialogue','two']}
@@ -135,5 +135,53 @@ def build():
  for id,title,when,survivors,bond,kind,subject,supporter,ta,tb,cue in END_ROWS:
   endings.append(dict(id=id,title=title,when=when,textA=ta,textB=tb,outcome=dict(survivors=survivors,bond=bond),visual=dict(kind=kind,subject=subject,supporter=supporter,at=719,cue=cue)))
  return dict(title=TITLE,duration=720,premise='Готэм. После аварии на причале взрослый Робин нашёл запись приказа скрыть опасную неисправность. Бэтмен и Робин должны донести доказательства до независимой редакции до рассвета.',roles=[dict(id='A',name='Бэтмен',description='Тёмный рыцарь, защитник Готэма'),dict(id='B',name='Робин',description='Взрослый напарник Бэтмена, 25+')],scenes=scenes,endings=endings,storyVersion='2.3',contentNote='Вымышленный взрослый кинобоевик. Оригинальная фан-история; не повторяет сюжеты существующих фильмов. Все конфликтные события вымышлены. Решения — единственное управление.')
+# Final 13-minute montage: an active one-minute obstacle at the terminal.
+TERMINAL_INSERT=(
+ (59,568,582,"pursuit","both","action",.91,["wide","track","side"],"В старом терминале загорается аварийная лампа; роллеты у короткого выхода закрываются. Бэтмен и Робин бегут вдоль грузовой платформы к лестничному пролёту, футляр остаётся у Робина."),
+ (60,582,596,"clash","both","action",.95,["shoulder","counter","wide"],"Оставшийся взрослый преследователь выходит из-за грузовых стоек. Герои отражают его нападение в короткой постановочной схватке, удерживая футляр и оставаясь рядом. Противник не погибает."),
+ (61,596,605,"humor","B","humor",.49,["two","hero","side"],"Рядом с выходом мигает древний билетный автомат. Робин возмущённо показывает на него футляром; Бэтмен оборачивается с совершенно серьёзным видом."),
+ (62,605,616,"escape","A","action",.89,["track","wide","side"],"Пустая тележка перекрывает проход к лестнице. Бэтмен отодвигает её, взрослый Робин удерживает футляр, и герои продолжают путь между стойками."),
+ (63,616,622,"tension","both","serious",.35,["dialogue","two"],"Под тихой лампой герои на мгновение проверяют повреждённый снаружи футляр. Оригинальный носитель не повреждён; в стекле видны усталые лица."),
+ (64,622,628,"rescue","B","action",.84,["wide","two","track"],"За опрокинутой скамьёй виден взрослый рабочий терминала. Робин тянется к нему, Бэтмен помогает освободить проход; рабочий указывает на лестничную площадку, герои идут дальше."),
+)
+TERMINAL_DIALOG=(
+ (12,570,4,"A","К лестнице. Через платформу."),
+ (13,576,4,"B","Футляр при мне. Держу крепко."),
+ (14,585,4,"A","Не стой у прохода!"),
+ (15,591,4,"B","Вижу. Я рядом с тобой."),
+ (16,597,4,"B","Автомат опять требует билет. Даже от нас."),
+ (17,602,3,"A","Потом разберёмся."),
+ (18,609,4,"B","Тележка мешает проходу."),
+ (19,617,4,"A","Оригинал цел?"),
+ (20,623,4,"B","Да. И человек ещё там."),
+)
+def _shift_after(node,threshold,delta):
+ if isinstance(node,dict):
+  for k,v in node.items():
+   if k in ('at','start','end','deadline','revealAt') and type(v) in (int,float) and v>=threshold:
+    node[k]=round(v+delta,3) if type(v) is float else v+delta
+   elif isinstance(v,(dict,list)):_shift_after(v,threshold,delta)
+ elif isinstance(node,list):
+  for item in node:_shift_after(item,threshold,delta)
+def build():
+ story=_build_720();story['duration']=780;story['storyVersion']='2.4'
+ terminal=story['scenes'][4]
+ # b36 ends at insertion boundary and must retain that end; shift only the
+ # later complete beats, cast reveal, subsequent dialogues/choices and scene end.
+ terminal['end']=680
+ for b in terminal['beats'][4:]:_shift_after(b,568,60)
+ _shift_after(terminal['cast'],568,60)
+ _shift_after(terminal['dialogue'],568,60)
+ _shift_after(terminal['choices'],568,60)
+ extra=[]
+ for n,at,end,typ,focus,cat,intens,shots,visual in TERMINAL_INSERT:
+  extra.append(dict(id=f'b{n}',at=at,end=end,type=typ,focus=focus,category=cat,intensity=intens,visual=visual,action=visual,shotPlan=shots))
+ terminal['beats'][4:4]=extra
+ terminal['dialogue'].extend(dict(id=f'd05_{n}',at=at,duration=dur,speaker=sp,text=text) for n,at,dur,sp,text in TERMINAL_DIALOG)
+ terminal['dialogue'].sort(key=lambda d:d['at'])
+ _shift_after(story['scenes'][5],0,60)
+ _shift_after(story['endings'],0,60)
+ return story
+
 if __name__=='__main__':
  p=Path(__file__).resolve().parents[1]/'web/story.json';p.write_text(json.dumps(build(),ensure_ascii=False,indent=2)+'\n');print(p)

@@ -18,7 +18,7 @@ def num(x):return isinstance(x,(int,float)) and not isinstance(x,bool) and math.
 
 class Story:
  def __init__(self,data):
-  require(isinstance(data,dict),'story object required');self.data=data;self.duration=data.get('duration');require(self.duration in (600,720) and isinstance(self.duration,int),'invalid duration')
+  require(isinstance(data,dict),'story object required');self.data=data;self.duration=data.get('duration');require(self.duration in (600,720,780) and isinstance(self.duration,int),'invalid duration')
   roles=data.get('roles',[]);require(len(roles)==2 and {r.get('id') for r in roles}==set(ROLES),'two roles A/B required');self.names={r['id']:r['name'] for r in roles}
   scenes=data.get('scenes',[]);require(len(scenes)==6,'six scenes required');self.choices=[];self.by_id={};self.option_ids={};self.branches={};self.effects={};self.cues={};elapsed=0
   for scene,location in zip(scenes,('dock','street','warehouse','road','terminal','roof')):
