@@ -6,6 +6,8 @@ const HERO=['A','B'],ENEMY=['enemy1','enemy2','enemy3'],ALL=HERO.concat(ENEMY,'c
 const blendYaw=(a,b,u,side=1)=>{u=C(u,0,1);const bend=.20*Math.sin(Math.PI*u)*side;return Math.atan2(L(Math.sin(a),Math.sin(b),u)+bend*Math.cos(a),L(Math.cos(a),Math.cos(b),u)-bend*Math.sin(a));};
 const OPP=id=>id==='A'?'B':'A',TYPE=b=>String(b?.type||'tension'),FOCUS=b=>HERO.includes(b?.focus)?b.focus:'both';
 const POV_RUN=new Set(['b75','b77','b79','b82']);
+const POV_GLANCES={b75:[.40,.48],b77:[.60,.66],b79:[.45,.54],b82:[.42,.51]};
+const travelGlance=(beat,p,id)=>{let center=POV_GLANCES[beat]?.[id==='A'?0:1];return center==null?0:S((.255-Math.abs(p-center))/.12);};
 const eventSubject=(e,id)=>e?(e.actor===id?e.target:e.target===id?e.actor:e.target):null;
 const eventsKinds=new Set(['strike','burst','impact','pass','thud']);
 const stage={
@@ -123,16 +125,26 @@ export function createAction(T,scene,actors,world,location){
  const glow=mesh(sphere,std(0x73c98b,.38,.1,{emissive:0x59be79,emissiveIntensity:2.8}));glow.visible=false;
  const flashes=Array.from({length:5},()=>{let p=node('Stylized flash'),core=mesh(sphere,fx(0xffd19a,1,true),p),halo=mesh(sphere,fx(0xff953b,.35,true),p),light=new T.PointLight(0xffb762,0,3.8,2);p.add(light);return{p,core,halo,light}});
  const flareLines=Array.from({length:6},()=>{let geo=g(new T.BufferGeometry()),pts=new Float32Array(6);geo.setAttribute('position',new T.BufferAttribute(pts,3));let o=new T.Line(geo,m(new T.LineBasicMaterial({color:0xffc777,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending})));o.frustumCulled=false;group.add(o);return{o,pts}});
+ // A purely theatrical twin red eye-light is substituted for the existing
+ // b60 flash when the temporary visual guest is present. No event is added.
+ const eyeLight=location==='terminal'?(()=>{let root=node('Fictional cameo twin eye light'),geo=g(new T.CylinderGeometry(1,1,1,12,1,true));root.visible=false;let pupils=[],beams=[];
+  for(let i=0;i<2;i++){let pupil=mesh(sphere,fx(0xff4630,.85,true),root);pupil.scale.setScalar(.024);pupil.name='Fictional cameo eye glow';pupils.push(pupil);let halo=mesh(geo,fx(0xff2117,.24,true),root),core=mesh(geo,fx(0xffb6a4,.87,true),root);core.name='Fictional cameo eye-light core';halo.name='Fictional cameo eye-light halo';beams.push({halo,core});}return{root,pupils,beams};})():null;
  const impacts=Array.from({length:7},()=>{let p=node('Cinematic impact'),bits=Array.from({length:12},(_,i)=>mesh(sphere,fx(i%3===0?0x7d2026:0xe6a66b,.85,i%3!==0),p));return{p,bits}});
  const marks={};for(const id of ids){let r=rigs[id],parent=r.torso||r.root;marks[id]=[];if(id.startsWith('ambient'))continue;for(let j=0;j<3;j++){let points=[];for(let k=0;k<11;k++){let a=k*TAU/11,len=.037*(.67+.33*Math.sin(j+k*4.3));points.push(new T.Vector2(Math.cos(a)*len,Math.sin(a)*len*.65));}const shape=new T.Shape(points),o=mesh(g(new T.ShapeGeometry(shape)),fx(0x592126,.84,false),parent);o.position.set((j-1)*.095,.24+j*.042,HERO.includes(id)?.185:.145);o.rotation.z=j*.71;o.visible=false;marks[id].push(o)}}
  const pools=Array.from({length:5},()=>{let q=node('Persistent stylized cloth/ground stain'),spots=Array.from({length:10},(_,i)=>{let p=mesh(g(new T.CircleGeometry(.052,10)),fx(i%2?0x641d24:0x70262d,.8,false),q);p.rotation.x=-Math.PI/2;return p});return{q,spots}});
  const rainN=180,rainData=new Float32Array(rainN*6),rainGeo=g(new T.BufferGeometry());rainGeo.setAttribute('position',new T.BufferAttribute(rainData,3));const rain=new T.LineSegments(rainGeo,m(new T.LineBasicMaterial({color:0x88afba,transparent:true,opacity:.15,depthWrite:false})));rain.frustumCulled=false;rain.name='Rain streaks in world space';group.add(rain);
  const spray=Array.from({length:32},()=>mesh(sphere,fx(0x7497a0,.15,false)));
- const W=world?.userData||world?.group?.userData||{},record={van:W.vehicle||world?.vehicle,batmobile:W.batmobile||world?.batmobile,batScooter:W.batScooter||world?.batScooter,batGyro:W.batGyro||world?.batGyro};const chase=W.chaseVehicle||world?.chaseVehicle,pass=W.passVehicle||world?.passVehicle;
+ const W=world?.userData||world?.group?.userData||{},visualGuest=W.visualCameoRig,record={van:W.vehicle||world?.vehicle,batmobile:W.batmobile||world?.batmobile,batScooter:W.batScooter||world?.batScooter,batGyro:W.batGyro||world?.batGyro};const chase=W.chaseVehicle||world?.chaseVehicle,pass=W.passVehicle||world?.passVehicle;
  let cracks=null;if(location==='road'&&record.van?.root){let vertices=[];for(let i=0;i<9;i++){let a=i*TAU/9,r=.16+.18*((i*7)%5)/5,x=.20+Math.cos(a)*r,y=1.64+Math.sin(a)*r*.72;vertices.push(.20,1.64,1.36,x,y,1.36+.19*(y-1.64));for(let j of [-1,1])vertices.push(x,y,1.36+.19*(y-1.64),x+Math.cos(a+j*.55)*.11,y+Math.sin(a+j*.55)*.10,1.36+.19*(y-1.64));}let cg=g(new T.BufferGeometry());cg.setAttribute('position',new T.Float32BufferAttribute(vertices,3));cracks=new T.LineSegments(cg,m(new T.LineBasicMaterial({color:0xbac7c8,transparent:true,opacity:.39,depthWrite:false})));cracks.name='Fictional fractured glazing';record.van.root.add(cracks);cracks.visible=false;}
  const terminalProps=location==='terminal'?(W.storyProps||{}):{},roofProps=location==='roof'?(W.storyProps||{}):{},propInitial=new Map();for(let rec of [terminalProps.ticketMachine,terminalProps.trolley,terminalProps.bench,terminalProps.shutter,roofProps.roofPanel||roofProps.loosePanel,roofProps.roofVent||roofProps.fallenVent,roofProps.roofSnag||roofProps.snagSign]){let o=rec?.root;if(o)propInitial.set(o,{position:o.position.clone(),quaternion:o.quaternion.clone(),visible:o.visible});}
- const initial=new Map(),wheels=new Map();for(const rr of [...Object.values(record),chase,pass]){let root=rr?.root;if(!root||initial.has(root))continue;initial.set(root,{pos:root.position.clone(),q:root.quaternion.clone(),vis:root.visible});for(const w of rr.wheels||[])wheels.set(w,w.quaternion.clone())}
- const place=(r,x,z,a=0,roll=0,travel=0,visible=true)=>{if(!r?.root)return;let o=r.root,orig=initial.get(o);o.position.set(x,orig?.pos.y||0,z);o.rotation.set(0,a,roll);o.visible=visible;for(const w of r.wheels||[]){const neutral=wheels.get(w);if(neutral){w.quaternion.copy(neutral);w.rotateY(travel/.34)}}if(r.steering?.rotation)r.steering.rotation.z=.14*Math.sin(travel*.21);o.updateWorldMatrix(true,true)};
+ const initial=new Map(),wheels=new Map(),steerings=new Map();for(const rr of [...Object.values(record),chase,pass]){let root=rr?.root;if(!root||initial.has(root))continue;initial.set(root,{pos:root.position.clone(),q:root.quaternion.clone(),vis:root.visible});for(const w of rr.wheels||[])wheels.set(w,w.quaternion.clone());if(rr.steering)steerings.set(rr.steering,rr.steering.quaternion.clone());}
+ const place=(r,x,z,a=0,roll=0,travel=0,visible=true,turn=0)=>{if(!r?.root)return;let o=r.root,orig=initial.get(o);o.position.set(x,orig?.pos.y||0,z);o.rotation.set(0,a,roll);o.visible=visible;
+  // Wheel meshes have their local axle along negative vehicle X. Spin from
+  // the actual cumulative authored travel, preserving the stopped phase.
+  const radius=r===record.batmobile?.465:r===record.batScooter?.32:r===record.batGyro?.165:.395;
+  const steeringYaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),turn);
+  for(const w of r.wheels||[]){const neutral=wheels.get(w);if(neutral){w.quaternion.copy(neutral);if(r.steering&&w.position.z>0)w.quaternion.premultiply(steeringYaw);w.rotateY(-travel/radius);}}
+  if(r.steering?.rotation){const neutral=steerings.get(r.steering);if(neutral)r.steering.quaternion.copy(neutral);r.steering.rotateZ(-2.2*turn);}o.updateWorldMatrix(true,true)};
  function rideAnchor(k,id){const r=record[k];if(!r?.root)return V();let q=k==='batGyro'?(r.standing?.[id]||r.standing||[0,.236,0]):(r.seats?.[id]||r.root.userData?.seats?.[id]||[id==='A'?-.50:.50,-.17,.23]);return r.root.localToWorld(new T.Vector3(...q))}
  const mount=(pos,id,k)=>{let r=record[k];if(!r?.root)return;let a=rideAnchor(k,id);Object.assign(pos[id],{x:a.x,y:a.y,z:a.z,heading:r.root.rotation.y,speed:0,mount:k,record:r,seated:true});};
  const side=(k,id)=>record[k]?.root?.localToWorld(new T.Vector3((id==='A'?-1:1)*(['batGyro','batScooter'].includes(k)?.80:1.55),0,.23))||V();
@@ -146,19 +158,23 @@ export function createAction(T,scene,actors,world,location){
  }
  function vhint(pos,kind){let seats={},mounts={},roleMounts={};for(let id of HERO){const q=pos[id],r=q.record?.root,k=q.mount||'ground';seats[id]=[q.x,q.y||0,q.z];roleMounts[id]=k;mounts[id]={kind:k,position:r?r.getWorldPosition(V()).toArray():seats[id].slice(),yaw:r?.rotation.y??q.heading,roll:r?.rotation.z||0,seat:seats[id].slice()}}const r=mounts.A.kind==='ground'?mounts.B:mounts.A;return{kind,position:r.position,yaw:r.yaw,roll:r.roll,seats,roleMounts,mounts,chase:chase?.root?.getWorldPosition(V()).toArray()||null,forward:[Math.sin(r.yaw),0,Math.cos(r.yaw)]}}
  function road(pos,t,b,p,bs,fatal){const bid=b.id,start=bs[0]?.at??300,end=bs.at(-1)?.end??520,vanEnd=bs.find(q=>q.id==='b49')?.at??348,batStart=bs.find(q=>q.id==='b50')?.at??360,deployAt=bs.find(q=>q.id==='b53')?.at??392,microA=bs.find(q=>q.id==='b54')?.at??412,microB=bs.find(q=>q.id==='b58')?.at??456,again=bs.find(q=>q.id==='b29')?.at??468,deployStop=deployAt+8;
-   let u=C((t-start)/(vanEnd-start),0,1),vz=L(-70,-16,u),hit=bid==='b26'?Math.max(0,1-Math.abs(p-.24)/.20):0;
-   const vx=-1.85+.65*Math.sin(u*TAU*1.6)-.9*hit;
-   place(record.van,vx,vz,.07*Math.sin(u*TAU*1.6)+.09*hit,.026*Math.sin(t*2.7)*(t<vanEnd?1:0)+.16*hit,vz+70,true);if(cracks)cracks.visible=t>=(bs.find(q=>q.id==='b26')?.at??312)+3.12;
-   let bx=-2.25,bz=-8,by=0,driving=false;
-   if(t>=batStart&&t<deployStop){let u=S((t-batStart)/(deployStop-batStart));bz=L(-8,23,u);bx+=.55*Math.sin(u*TAU*2);by=.06*Math.sin(u*TAU*2);driving=true}
-   else if(t>=deployStop&&t<microA)bz=23;
-   else if(t>=microA&&t<microB){let u=C((t-microA)/(microB-microA),0,1),q=pathPos([[-2.25,23],[6.8,22],[6.8,57.5],[-2.25,57]],u);bx=q.x;bz=q.z;by=wrap(q.heading)*S(u/.1)*S((1-u)/.12);driving=true}
-   else if(t>=microB&&t<again)bz=57;
-   else if(t>=again){let u=S((t-again)/(end-again));bz=L(57,77,u);bx+=.55*Math.sin(u*TAU*1.5);by=.06*Math.sin(u*TAU*1.5);driving=true}
-   place(record.batmobile,bx,bz,by,driving?.025*Math.sin(t*1.6):0,bz+8,t>=vanEnd-.15);
+   let u=C((t-start)/(vanEnd-start),0,1),vz=L(-70,-16,u),hit=bid==='b26'?S(1-Math.abs(p-.24)/.20):0;
+   const vx=-1.85+.65*Math.sin(u*TAU*1.6)-.9*hit,vanTilt=S((1-u)/.055),vanYaw=Math.atan2(.65*TAU*1.6*Math.cos(u*TAU*1.6),54)*vanTilt+.09*hit,vanTurn=(-.19*Math.sin(u*TAU*1.6)+.20*hit)*vanTilt;
+   place(record.van,vx,vz,vanYaw,(-.29*vanTurn+.018*Math.sin(t*2.7)+.16*hit)*vanTilt,vz+70,true,vanTurn);if(cracks)cracks.visible=t>=(bs.find(q=>q.id==='b26')?.at??312)+3.12;
+   let bx=-2.25,bz=-8,by=0,driving=false,batTravel=0,batTurn=0,batRoll=0;
+   const detour=[[-2.25,23],[6.8,22],[6.8,57.5],[-2.25,57]],detourSpan=sample(detour,1).distance;
+   const lane=(u,f,len)=>{const envelope=S(u/.10)*S((1-u)/.12),wave=x=>.55*Math.sin(x*TAU*f)*S(x/.10)*S((1-x)/.12),h=.005;
+    const dx=(wave(C(u+h,0,1))-wave(C(u-h,0,1)))/Math.max(.0001,C(u+h,0,1)-C(u-h,0,1));return{x:wave(u),yaw:Math.atan2(dx,len)*envelope,turn:-.20*Math.sin(u*TAU*f)*envelope};};
+   if(t>=batStart&&t<deployStop){let u=S((t-batStart)/(deployStop-batStart)),q=lane(u,2,31);bz=L(-8,23,u);bx+=q.x;by=q.yaw;batTravel=31*u;batTurn=q.turn;driving=true}
+   else if(t>=deployStop&&t<microA){bz=23;batTravel=31;}
+   else if(t>=microA&&t<microB){let u=C((t-microA)/(microB-microA),0,1),q=pathPos(detour,u),a=pathPos(detour,u-.008),d=pathPos(detour,u+.008),e=S(u/.1)*S((1-u)/.12);bx=q.x;bz=q.z;by=wrap(q.heading)*e;batTravel=31+q.distance;batTurn=C(wrap(d.heading-a.heading)*1.8,-.25,.25)*e;driving=true}
+   else if(t>=microB&&t<again){bz=57;batTravel=31+detourSpan;}
+   else if(t>=again){let u=S((t-again)/(end-again)),q=lane(u,1.5,20);bz=L(57,77,u);bx+=q.x;by=q.yaw;batTravel=31+detourSpan+20*u;batTurn=q.turn;driving=true}
+   if(driving)batRoll=-.27*batTurn+.015*Math.sin(t*1.6)*S((t-batStart)/.8)*S((end-t)/1.2);
+   place(record.batmobile,bx,bz,by,batRoll,batTravel,t>=vanEnd-.15,batTurn);
    const v=C((t-microA)/(microB-microA),0,1),q=pathPos([[-2.25,24.5],[-.9,32],[-.15,41],[-1.4,49],[-2.25,55.25]],v),c=Math.cos(q.heading),s=Math.sin(q.heading),w=S(v/.08)*S((1-v)/.12),comic=bid==='b55'?Math.sin(p*Math.PI)*Math.sin(t*4.2):0;
    place(record.batScooter,q.x-c*1.05,q.z+s*1.05,q.heading,w*(.025*Math.sin(t*2.1)+.06*comic),q.distance,t>=deployStop-1&&t<again);place(record.batGyro,q.x+c*1.05,q.z-s*1.05,q.heading,w*(.06*Math.sin(t*2.6)+.11*comic),q.distance,t>=deployStop-1&&t<again);
-   if(chase?.root){let f=fatal.find(f=>f.target==='enemy2'),w=f?S((t-f.at+1.1)/1.1):0,freeze=f?L(-70,-16,C((f.at-start)/(vanEnd-start),0,1))-5.6:vz-5.8;place(chase,L(L(2.4,vx+1.93,hit),2.88,w),L(L(vz-5.8,vz-1.35,hit),freeze,w),L(-.05-.10*hit,.56,w),L(-.03-.13*hit,-.12,w),vz,true)}
+   if(chase?.root){let f=fatal.find(f=>f.target==='enemy2'),w=f?S((t-f.at+1.1)/1.1):0,freeze=f?L(-70,-16,C((f.at-start)/(vanEnd-start),0,1))-5.6:vz-5.8;place(chase,L(L(2.4,vx+1.93,hit),2.88,w),L(L(vz-5.8,vz-1.35,hit),freeze,w),L(-.05-.10*hit,.56,w),L(-.03-.13*hit,-.12,w),L(vz+70,freeze+75.6,w),true,(-.12-.13*hit)*(1-w))}
    let k='van';if(t<vanEnd){for(let id of HERO)mount(pos,id,'van')}
    else if(t<batStart){for(let id of HERO)transfer(pos,id,'van','batmobile',p);k='transfer'}
    else if(t<deployStop){for(let id of HERO)mount(pos,id,'batmobile');k='batmobile'}
@@ -297,7 +313,7 @@ export function createAction(T,scene,actors,world,location){
     if(c&&time<c.revealAt&&!dead[id])visible=false;if(cameo?.actor===id&&time>=cameo.revealAt)visible=true;if(q.worker&&id==='civilian')visible=true;if(q.roofRescue&&id==='civilian')visible=true;if(q.goblinRoute&&id==='enemy3')visible=true;if(knocked[id])visible=true;if(q.guest)visible=q.visible;if(giant&&id==='civilian')visible=giantAge>=0&&giantAge<4.6;r.root.visible=!!visible;
     let hit=0;for(let e of events){let age=time-e.time;if(e.kind==='impact'&&e.target===id&&age>=0&&age<1.32||q.seated&&e.kind==='vehicle'&&e.beatId==='b26'&&age>=0&&age<1.32)hit=Math.max(hit,(1-age/1.32)*S(age/.08))}
     const inj=hero?C((state['injury'+id]||0)/4,0,.8):0;
-    if(q.seated){ridePose(r,q.mount,b,p,time,hit,id);r.root.rotation.copy(q.record.root.rotation)}
+    if(q.seated){ridePose(r,q.mount,b,p,time,hit,id);r.root.rotation.copy(q.record.root.rotation);const roll=q.record.root.rotation.z;rotate(r,'torso',0,0,-roll*.43);rotate(r,'head',0,0,-roll*.15);}
     else{
       let facing=q.heading,propFacing=location==='terminal'&&(bid==='b61'&&id==='B'||bid==='b62'&&id==='A'||bid==='b64')||location==='roof'&&['b69','b71','b73'].includes(bid);
       // A transport dismount has an explicitly blended mount/path heading;
@@ -316,7 +332,7 @@ export function createAction(T,scene,actors,world,location){
        // companion side. Existing contact/prop cues retain the stronger turn.
        if(hero&&location==='roof'&&b.cameraMode==='firstPerson'){
         const side=id==='A'?1:-1;
-        if(POV_RUN.has(bid)){facing=blendYaw(facing,yaw(q,pos[OPP(id)]),str*.58,side);}
+        if(POV_RUN.has(bid)){facing=blendYaw(facing,yaw(q,pos[OPP(id)]),str*.58*travelGlance(bid,p,id),side);}
         else if(['b76','b78','b80'].includes(bid)){
          const own=cues.reduce((m,c)=>Math.max(m,c.w),0);
          if(bid==='b80')facing=blendYaw(facing,yaw(q,pos[OPP(id)]),str*.64*(1-own),side);
@@ -345,7 +361,7 @@ export function createAction(T,scene,actors,world,location){
     if(hero&&id==='B'&&!q.seated){let vlt=events.find(e=>e.kind==='vault'&&Math.abs(time-e.time)<.75);if(vlt){let u=Math.sin(C((time-vlt.time+.75)/1.5,0,1)*Math.PI);r.root.position.y+=.21*u;rotate(r,'thighL',-.75*u);rotate(r,'shinL',.82*u);rotate(r,'thighR',.20*u);rotate(r,'head',-.14*u)}}
     if(cameo?.actor===id&&time>=cameo.revealAt&&!dead[id]&&cameo.style!=='green-giant'){let v=S((time-cameo.revealAt)/.32)*S((cameo.revealAt+2.8-time)/.6);rotate(r,'torso',-.08*v,0,.19*v);rotate(r,'head',-.18*v,.30*v,-.12*v);rotate(r,'upperArmL',-.58*v,0,-.64*v);rotate(r,'lowerArmL',-.84*v)}
     if(typeof r.updateCape==='function')r.updateCape(time,q.seated&&['batScooter','batGyro'].includes(q.mount)?1.45:bid==='b67'||bid==='b71'?Math.max(q.speed,1.2*S(Math.min(p,1-p)*5)):q.speed,ev?1:0,q.seated&&!['batScooter','batGyro'].includes(q.mount),q.glideAmount||0);
-    let count=(dead[id]?3:0)+events.filter(e=>e.kind==='impact'&&e.mark&&e.target===id&&e.time<=time).length+Math.ceil(inj*2);for(let j=0;j<marks[id].length;j++)marks[id][j].visible=j<count;
+    let count=(dead[id]?3:0)+events.filter(e=>e.kind==='impact'&&e.mark&&e.target===id&&e.time<=time&&!(visualGuest&&e.beatId==='b60'&&id==='enemy3')).length+Math.ceil(inj*2);for(let j=0;j<marks[id].length;j++)marks[id][j].visible=j<count;
   }
   // A nonviolent roadside cameo clears a theatrical prop while the riders pass.
   // Its state is driven by the existing reveal clock and is fully seekable.
@@ -372,19 +388,20 @@ export function createAction(T,scene,actors,world,location){
    else if(before&&time-b.at<.32&&owner(before,1)!==carrier){let from=owner(before,1);transferMix={from,to:carrier,u:S((time-b.at+.32)/.64),arc:0};}
    else if(after&&b.end-time<.32&&owner(after,0)!==carrier){let to=owner(after,0);transferMix={from:carrier,to,u:S((time-b.end+.32)/.64),arc:0};}
    if(transferMix){let {from,to,u,arc}=transferMix;mix[from]=1-u;mix[to]=u;anchor=point(T,rigs[from],'torso',[0,.18,.35]).lerp(point(T,rigs[to],'torso',[0,.18,.35]),u);anchor.y+=arc;}
-   const fpBlend=b.cameraMode==='firstPerson'&&['clash','cover'].includes(k)&&carrier==='B'?S(Math.min(p,1-p)*6):0;
-   if(fpBlend)anchor.lerp(point(T,r,'torso',[-.25,.025,.13]),fpBlend);
+   const fpBlend=b.cameraMode==='firstPerson'&&['clash','cover'].includes(k)&&carrier==='B'?S(Math.min(p,1-p)*6):0,rideGesture=location==='road'&&pos.B.seated&&['b52','b55','b30'].includes(bid)?S((p-.12)/.20)*S((.88-p)/.20):0,oneHand=Math.max(fpBlend,rideGesture);
+   if(oneHand)anchor.lerp(point(T,r,'torso',[-.25,.025,.13]),oneHand);
    caseObj.visible=true;
    if(['b02','b40'].includes(bid)&&p>.18&&p<.65){let u=S((p-.18)/.21),v=S((p-.50)/.15),drop=u*(1-v);anchor.y=L(anchor.y,.10,drop);anchor.z+=.55*drop;heldFactor=1-drop;}
    caseObj.position.copy(anchor);caseObj.rotation.set(-.14,r.root.rotation.y,-.08);
    for(let id of HERO){const performer=rigs[id];if(mix[id]<=0||id==='A'&&pos.A.seated)continue;let attacks=action.filter(e=>e.actor===id);
     for(let side of ['L','R']){let release=0;for(let e of attacks){let age=time-e.time,w=S((age+.84)/.34)*S((.80-age)/.31),activeSide=['agile','sweep'].includes(e.style)?'L':'R';release=Math.max(release,w*(side===activeSide?1:.75));}
       let q=anchor.clone().add(new T.Vector3(side==='L'?-.14:.14,0,-.012).applyAxisAngle(new T.Vector3(0,1,0),performer.root.rotation.y));
-      let w=.94*mix[id]*heldFactor*(1-release)*(id==='B'&&side==='R'?1-fpBlend:1);
-      if(id==='B'&&side==='L'&&fpBlend){q.lerp(anchor.clone().add(new T.Vector3(0,.07,0)),fpBlend);}
+      let w=.94*mix[id]*heldFactor*(1-release)*(id==='B'&&side==='R'?1-oneHand:1);
+      if(id==='B'&&side==='L'&&oneHand){q.lerp(anchor.clone().add(new T.Vector3(0,.07,0)),oneHand);}
       if(w>0)arm(T,performer,side,q,w,true);
     }
    }
+   if(rideGesture){let palm=bid==='b52'?[.28,.37,.45]:bid==='b55'?[.50,.24+.09*Math.sin(time*4),.30]:[.30,.23,.49];arm(T,d,'R',point(T,d,'torso',palm),.90*rideGesture,true);rotate(d,'head',bid==='b52'?.13*rideGesture:0,bid==='b55'?-.25*rideGesture:.12*rideGesture);}
    ledger.visible=location!=='road'&&(['b15','b16','b17','b18','b19','b23','b35','b46'].includes(bid)||st.prop==='journal');if(ledger.visible){let owner=st.actor&&rigs[st.actor]?st.actor:'A',r=rigs[owner],hide=st.kind==='hideNote',q=point(T,r,'torso',hide?[.11,.04,.175]:[.17,.24,.43]);ledger.position.copy(q);ledger.rotation.set(hide?-.13:-.42,r.root.rotation.y+(hide?Math.PI:.05),hide?-.35:.12*Math.sin(time*2.5));ledger.scale.setScalar(hide?.78:1);arm(T,r,'R',q.clone().add(new T.Vector3(0,-.06,0)),.87*S((time-b.at)/.32)*S((b.end-time)/.32),true)}
    backup.visible=location==='road'&&['b31','b32'].includes(bid)||st.prop==='backup'||bid==='b33'&&choice(choices,'c08')==='a';
    if(backup.visible){let r=rigs[st.actor]||d,stow=st.kind==='stowBackup',signal=st.kind==='signalBackup',q;
@@ -426,13 +443,27 @@ export function createAction(T,scene,actors,world,location){
    else if(e.style==='grapple'){rotate(h,'torso',.16*v);rotate(q,'torso',-.13*v,0,.08*v);}
    else if(e.style==='shove'){rotate(h,'torso',.15*v);rotate(q,'torso',-.22*v,0,.10*v);}
    let target=point(T,q,'torso',[0,.28,0]),dir=point(T,h,'torso').sub(target).setY(0);if(dir.lengthSq()>.001)target.addScaledVector(dir.normalize(),.18);arm(T,h,side,target,v,true);if(e.style==='grapple'||e.style==='shove')arm(T,h,side==='L'?'R':'L',target.clone().add(new T.Vector3(.12,-.06,0)),v*.74,true);}
-  for(const e of burstAction){let r=rigs[e.actor];if(!r?.root.visible||dead[e.actor]||knocked[e.actor])continue;let age=time-e.time,u=S((age+.70)/.40)*S((.55-age)/.24),recoil=age>=0?S(age/.035)*S((.23-age)/.16):0;rotate(r,'torso',-.12*recoil);rotate(r,'head',-.07*recoil);rotate(r,'upperArmR',-.42*u+.12*recoil,0,.04*u);rotate(r,'lowerArmR',-.17*u);if(r.prop)r.prop.visible=true;}
+  for(const e of burstAction){let r=rigs[e.actor];if(!r?.root.visible||dead[e.actor]||knocked[e.actor])continue;let age=time-e.time,u=S((age+.70)/.40)*S((.55-age)/.24),recoil=age>=0?S(age/.035)*S((.23-age)/.16):0;
+   if(visualGuest&&bid==='b60'&&e.actor==='enemy3'&&rigs[e.target]){
+    // The guest stands firm, turns his actual head toward the existing scene
+    // partner, and opens his shoulders rather than miming a handheld prop.
+    rotate(r,'torso',-.055*u,0,.055*recoil);for(const side of ['L','R']){rotate(r,'upperArm'+side,.72*u,0,(side==='L'?-1:1)*.21*u);rotate(r,'lowerArm'+side,.19*u);}
+    const aim=point(T,rigs[e.target],'torso',[0,.30,.03]);r.head.parent.worldToLocal(aim);aim.sub(r.head.position);const yawAim=Math.atan2(aim.x,aim.z),pitchAim=-Math.atan2(aim.y,Math.hypot(aim.x,aim.z));r.head.rotation.y=angle(r.head.rotation.y,C(yawAim,-.42,.42),u);r.head.rotation.x=L(r.head.rotation.x,C(pitchAim,-.25,.25),u);if(r.prop)r.prop.visible=false;
+   }else{rotate(r,'torso',-.12*recoil);rotate(r,'head',-.07*recoil);rotate(r,'upperArmR',-.42*u+.12*recoil,0,.04*u);rotate(r,'lowerArmR',-.17*u);if(r.prop)r.prop.visible=true;}
+  }if(visualGuest&&bid==='b60'&&rigs.enemy3?.prop)rigs.enemy3.prop.visible=false;
   for(let id of HERO){let q=pos[id],r=rigs[id],bridge=q?.poseBridge,rec=q?.seated?q.record:bridge?.record,kind=q?.seated?q.mount:bridge?.kind,weight=q?.seated?1:S(bridge?.amount||0);if(!r||!rec?.root||weight<=0)continue;let root=rec.root;if(rec.feet)for(let side of ['L','R'])if(Array.isArray(rec.feet[side]))boot(T,r,side,root.localToWorld(new T.Vector3(...rec.feet[side])),weight);if(id==='A'){if(kind==='batScooter'&&rec.grips){for(let side of ['L','R'])arm(T,r,side,root.localToWorld(new T.Vector3(...rec.grips[side])),weight,true)}else if(rec.steering){let c=rec.steering.getWorldPosition(V()),rot=rec.steering.getWorldQuaternion(new T.Quaternion());for(let side of ['L','R'])if(!(side==='R'&&st.kind==='protectHero'&&branchV>.05))arm(T,r,side,c.clone().add(new T.Vector3(side==='L'?-.135:.135,0,0).applyQuaternion(rot)),weight,true)}}}
   const final=ending||outcome,finalStart=final?.visual?.at??(bs.at(-1)?.end??720)-1;if(location==='roof'&&final&&time>=finalStart&&a&&d){let v=S((time-finalStart)/.95),surv=final.outcome?.survivors||final.survivors||HERO,kind=final.visual?.kind;if(surv.length===1){let fallen=OPP(surv[0]),r=rigs[fallen],helper=rigs[surv[0]];r.root.position.x=L(r.root.position.x,helper.root.position.x+(fallen==='A'?-.66:.66),v);r.root.position.z=L(r.root.position.z,helper.root.position.z+.05,v);r.root.position.y-=.32*v;r.root.rotation.z+=(fallen==='A'?-.98:.98)*v;rotate(r,'head',.38*v);rotate(r,'torso',.30*v);arm(T,helper,fallen==='A'?'L':'R',point(T,r,'torso',[0,.32,.08]),v*.96,true)}else if(kind==='estranged'){a.root.rotation.y-=.7*v;d.root.rotation.y+=.7*v;rotate(a,'head',.14*v);rotate(d,'head',.13*v)}else if(kind==='protectedBackup'||kind==='protected'){rotate(a,'torso',.12*v,0,-.12*v);rotate(d,'torso',.05*v,0,.16*v);arm(T,a,'R',point(T,d,'torso',[-.20,.32,.02]),v*.92,true)}else if(kind==='publicCost'){rotate(d,'head',.28*v);rotate(d,'torso',.20*v);rotate(a,'head',-.1*v,.35*v)}else{rotate(a,'head',-.06*v);rotate(d,'head',-.10*v,.18*v)}}
   const elapsed=time-Number(dialogue?.at),duration=Number(dialogue?.audioDuration??dialogue?.duration??0);for(let id of ids){let r=rigs[id];if(r.head?.rotation){r.head.rotation.x=C(r.head.rotation.x,-.42,.38);r.head.rotation.y=C(r.head.rotation.y,-.50,.50);r.head.rotation.z=C(r.head.rotation.z,-.18,.18);}if(HERO.includes(id)&&r.prop)r.prop.visible=false;if(r.setMouth)r.setMouth(id===dialogue?.speaker&&!dead[id]&&elapsed>=0&&elapsed<duration?S(elapsed/.09)*S((duration-elapsed)/.12)*(.24+.50*Math.pow(Math.max(0,Math.sin(elapsed*18.7)+.33*Math.sin(elapsed*31.4)),.9)/1.33):0)}
-  for(let f of flashes){f.p.visible=false;f.light.intensity=0}for(let f of flareLines)f.o.visible=false;for(let f of impacts)f.p.visible=false;for(let f of pools)f.q.visible=false;for(let o of spray)o.visible=false;
-  let fi=0,ii=0,di=0;for(let e of events){let age=time-e.time;if(age<0)break;if(e.kind==='burst'&&age<.16&&rigs[e.actor]?.root.visible&&fi<flashes.length){let f=flashes[fi++],r=rigs[e.actor],q=point(T,r,r.prop?'prop':'handR',[0,0,.20]),u=1-age/.16;f.p.position.copy(q);f.p.visible=true;f.core.scale.set(.075+.09*u,.075+.10*u,.18+.18*u);f.core.material.opacity=u;f.halo.scale.setScalar(.18+.09*u);f.halo.material.opacity=.35*u;f.light.intensity=6*u;if(e.target&&rigs[e.target]?.root.visible&&age<.09&&fi<=flareLines.length){let line=flareLines[fi-1],dest=point(T,rigs[e.target],'torso',[0,.28,.16]),a=q.clone().lerp(dest,.06),b=q.clone().lerp(dest,.82);line.pts.set([...a.toArray(),...b.toArray()]);line.o.geometry.attributes.position.needsUpdate=true;line.o.visible=true;line.o.material.opacity=.32*(1-age/.09);}}
-   if(['impact','thud','pass'].includes(e.kind)&&age<.55&&rigs[e.target]?.root.visible&&ii<impacts.length){let f=impacts[ii++],q=point(T,rigs[e.target],'torso',[0,.28,.16]),u=1-age/.55;f.p.position.copy(q);f.p.visible=true;for(let j=0;j<f.bits.length;j++){let o=f.bits[j],a=j*2.39+e.time*.039,r=.04+age*(.48+j%4*.11);o.position.set(Math.cos(a)*r,Math.sin(a)*r-age*age*.52,.04+j*.012);o.scale.setScalar((e.mark&&j%3===0?.025:.018+j%3*.008)*u);o.material.opacity=u*.75;o.material.color.setHex(e.mark&&j%3===0?0x85232a:0xcfa88a)}}}
+  for(let f of flashes){f.p.visible=false;f.light.intensity=0}for(let f of flareLines)f.o.visible=false;for(let f of impacts)f.p.visible=false;for(let f of pools)f.q.visible=false;for(let o of spray)o.visible=false;if(eyeLight)eyeLight.root.visible=false;
+  let fi=0,ii=0,di=0;
+  if(visualGuest&&eyeLight&&bid==='b60'){
+   let event=burstAction.find(e=>e.actor==='enemy3'&&time>=e.time-.10&&time<e.time+.20),r=rigs.enemy3,t=event&&rigs[event.target];
+   if(event&&r?.root.visible&&t?.root.visible){const age=time-event.time,glowV=S((age+.10)/.06)*S((.20-age)/.075),beamV=S(age/.028)*S((.19-age)/.065),anchors=visualGuest.eyeAnchors||[[-.038,.153,.106],[.038,.153,.106]];eyeLight.root.visible=true;
+    for(let i=0;i<2;i++){let pupil=eyeLight.pupils[i],{core,halo}=eyeLight.beams[i],origin=point(T,r,'head',anchors[i]),dest=point(T,t,'torso',[(i?1:-1)*.065,.27,.12]),delta=dest.clone().sub(origin),len=delta.length();pupil.position.copy(origin);pupil.scale.setScalar(.017+.010*glowV);pupil.material.opacity=glowV;let middle=origin.clone().addScaledVector(delta,.50),rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());for(const [mesh,rad,alpha] of [[core,.012,.92],[halo,.040,.32]]){mesh.visible=beamV>.001;mesh.position.copy(middle);mesh.quaternion.copy(rotation);mesh.scale.set(rad*(.55+.45*beamV),len,rad*(.55+.45*beamV));mesh.material.opacity=alpha*beamV;}}
+   }
+  }
+  for(let e of events){let age=time-e.time;if(age<0)break;if(e.kind==='burst'&&age<.16&&rigs[e.actor]?.root.visible&&fi<flashes.length){if(visualGuest&&e.beatId==='b60'&&e.actor==='enemy3'){fi++;continue;}let f=flashes[fi++],r=rigs[e.actor],q=point(T,r,r.prop?'prop':'handR',[0,0,.20]),u=1-age/.16;f.p.position.copy(q);f.p.visible=true;f.core.scale.set(.075+.09*u,.075+.10*u,.18+.18*u);f.core.material.opacity=u;f.halo.scale.setScalar(.18+.09*u);f.halo.material.opacity=.35*u;f.light.intensity=6*u;if(e.target&&rigs[e.target]?.root.visible&&age<.09&&fi<=flareLines.length){let line=flareLines[fi-1],dest=point(T,rigs[e.target],'torso',[0,.28,.16]),a=q.clone().lerp(dest,.06),b=q.clone().lerp(dest,.82);line.pts.set([...a.toArray(),...b.toArray()]);line.o.geometry.attributes.position.needsUpdate=true;line.o.visible=true;line.o.material.opacity=.32*(1-age/.09);}}
+   if(['impact','thud','pass'].includes(e.kind)&&age<.55&&rigs[e.target]?.root.visible&&ii<impacts.length){let f=impacts[ii++],q=point(T,rigs[e.target],'torso',[0,.28,.16]),u=1-age/.55;f.p.position.copy(q);f.p.visible=true;for(let j=0;j<f.bits.length;j++){let o=f.bits[j],a=j*2.39+e.time*.039,r=.04+age*(.48+j%4*.11);o.position.set(Math.cos(a)*r,Math.sin(a)*r-age*age*.52,.04+j*.012);let mark=e.mark&&!(visualGuest&&e.beatId==='b60'&&e.target==='enemy3');o.scale.setScalar((mark&&j%3===0?.025:.018+j%3*.008)*u);o.material.opacity=u*.75;o.material.color.setHex(mark&&j%3===0?0x85232a:0xcfa88a)}}}
   for(let f of Object.values(dead)){if(f.blood===false||di>=pools.length||time<f.at+.26||!rigs[f.target])continue;let o=pools[di++],q=point(T,rigs[f.target],'torso'),a=fatalAnchor(f,bs),u=S((time-f.at-.26)/1.2);o.q.visible=true;o.q.position.set(q.x,(a.y||0)+.018,q.z);for(let j=0;j<o.spots.length;j++){let x=o.spots[j],z=j*2.39+f.at*.08,r=j===0?0:(.08+j*.018)*u;x.position.set(Math.cos(z)*r,.002+j*.0006,Math.sin(z)*r);x.scale.setScalar((j===0?3.5:.48+j%3*.23)*u);x.material.opacity=.88*u}}
   rain.visible=['dock','street','road','roof'].includes(location);if(rain.visible){let center=vehicleHint?.position||[(pos.A.x+pos.B.x)/2,0,(pos.A.z+pos.B.z)/2];for(let i=0;i<rainN;i++){let x=((i*.618033988)%1-.5)*24+center[0],z=((i*.754877666)%1-.5)*31+center[2],y=8-((time*8.6+i*.393)%8),j=i*6;rainData[j]=x;rainData[j+1]=y;rainData[j+2]=z;rainData[j+3]=x+.055;rainData[j+4]=y-.22;rainData[j+5]=z+.04;}rainGeo.attributes.position.needsUpdate=true}
   if(vehicleHint&&location==='road'&&b.vehicle?.phase==='drive'){let mobile=vehicleHint.kind==='micro';for(let i=0;i<spray.length;i++){let id=mobile&&i>=spray.length/2?'B':'A',r=pos[id].record?.root,o=spray[i];if(!r)continue;let u=(time*2.9+i*.347)%1,s=i%2?1:-1,q=new T.Vector3(s*((mobile?.30:.94)+u*(mobile?.42:.72)),.025+Math.sin(u*Math.PI)*(mobile?.065:.12),-(mobile?.45:1.9)-u*(mobile?.85:1.65));r.localToWorld(q);o.position.copy(q);o.rotation.copy(r.rotation);o.visible=true;o.scale.set(.008+.010*(1-u),.005+.006*(1-u),.035+.055*(1-u));o.material.opacity=.13*(1-u)}}
@@ -441,13 +472,13 @@ export function createAction(T,scene,actors,world,location){
   const firstPersonDrive=location==='road'&&pos[role]?.seated&&['b25','b50','b29'].includes(bid)&&p>.34&&p<.65;
   let fp=null;if((b.cameraMode==='firstPerson'||firstPersonDrive)&&rigs[role]){let r=rigs[role],head=point(T,r,'head',[0,.13,.075]),target=actionPoint.slice(),subject=null;if(firstPersonDrive){let mount=pos[role].record?.root,q=mount?.localToWorld(new T.Vector3(0,1.14,12));target=q?q.toArray():[head.x+Math.sin(r.root.rotation.y)*6,head.y-.15,head.z+Math.cos(r.root.rotation.y)*6];}
     else if(encounter){subject=eventSubject(encounter,role);if(rigs[subject]?.root.visible)target=point(T,rigs[subject],'torso',[0,.31,.04]).toArray();}
-    else if(k==='rescue'||location==='roof'&&(POV_RUN.has(bid)||bid==='b80')){subject=OPP(role);target=point(T,rigs[subject],'torso',[0,.31,.04]).toArray();}
+    else if(k==='rescue'||location==='roof'&&(travelGlance(bid,p,role)>.48||bid==='b80')){subject=OPP(role);target=point(T,rigs[subject],'torso',[0,.31,.04]).toArray();}
     else if(bid==='b83'){let rr=roofProps.relay||{x:1.1,y:1.32,z:15.6};target=[rr.x,rr.y??1.32,rr.z];}
     else{target=[head.x+Math.sin(r.root.rotation.y)*4.0,head.y-.20,head.z+Math.cos(r.root.rotation.y)*4.0];}
     fp={actor:role,focusActor:subject,position:head.toArray(),target,hands:{L:point(T,r,'handL',[0,-.046,0]).toArray(),R:point(T,r,'handR',[0,-.046,0]).toArray()},activeStrike:encounter?.style||null,driving:firstPersonDrive};}
   last={focus:center,actionPoint,type:k,beatId:bid||'none',intensity:C(b.intensity??.4,0,1),location,...(recent?{casualty:{target:recent.target,age:time-recent.at,position:actionPoint}}:{}),...(cameoHint?{cameo:cameoHint}:{}),...(encounter?{encounter:{actor:encounter.actor,target:encounter.target,age:time-encounter.time,style:encounter.style}}:{}),...(st.kind?{branchKind:st.kind}:{}),...(vehicleHint?{vehicle:vehicleHint}:{}),...(glideHint?{glide:glideHint}:{}),...(fp?{firstPerson:fp}:{}),...(final&&time>=finalStart?{ending:true}:{})};
   return{cameraHints:last,positions:Object.fromEntries(ids.map(id=>[id,rigs[id].root.position.toArray()])),effects:{flashes:fi,impacts:ii,casualties:Object.keys(dead).length,knocked:Object.keys(knocked).length},casualties:Object.values(dead).map(f=>({id:f.id,target:f.target,at:f.at})),activeBeat:bid||null};
  }
- function dispose(){if(disposed)return;disposed=true;for(let id of ids){for(const o of marks[id])o.parent?.remove(o);reset(rigs[id],base[id]);if(rigs[id].setMouth)rigs[id].setMouth(0)}if(cracks?.parent)cracks.parent.remove(cracks);group.parent?.remove(group);for(const g of geos)g.dispose();for(const m of mats)m.dispose();for(let [o,v] of propInitial){o.position.copy(v.position);o.quaternion.copy(v.quaternion);o.visible=v.visible;}for(let [o,v] of initial){o.position.copy(v.pos);o.quaternion.copy(v.q);o.visible=v.vis}for(let [w,q] of wheels)w.quaternion.copy(q)}
+ function dispose(){if(disposed)return;disposed=true;for(let id of ids){for(const o of marks[id])o.parent?.remove(o);reset(rigs[id],base[id]);if(rigs[id].setMouth)rigs[id].setMouth(0)}if(cracks?.parent)cracks.parent.remove(cracks);group.parent?.remove(group);for(const g of geos)g.dispose();for(const m of mats)m.dispose();for(let [o,v] of propInitial){o.position.copy(v.position);o.quaternion.copy(v.quaternion);o.visible=v.visible;}for(let [o,v] of initial){o.position.copy(v.pos);o.quaternion.copy(v.q);o.visible=v.vis}for(let [w,q] of wheels)w.quaternion.copy(q);for(let [w,q] of steerings)w.quaternion.copy(q)}
  return{update,dispose,getCameraHint:()=>last};
 }
