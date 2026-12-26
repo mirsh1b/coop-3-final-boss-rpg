@@ -222,9 +222,106 @@ function interiorOffice(b,x,z,side,kind='office'){
 function warehouse(b){b.box('floor',0,-.2,0,38,.4,62);for(let s of [-1,1]){b.box('brick',s*17.9,1.7,0,.75,3.4,62);b.box('wall',s*18,4.82,0,.55,2.84,62);b.box('wall',s*18,9.20,0,.55,1.44,62);for(let z=-26;z<27;z+=7){b.box('steel',s*16.85,4.8,z,.45,9.6,.52);b.box('wall',s*18,7.50,z+6.05,.55,2.5,1.72);b.box('architecturalGlass',s*17.93,7.5,z+2.6,.065,2.0,4.8);b.box('stone',s*17.82,6.43,z+2.6,.32,.17,4.9);b.box('stone',s*17.82,8.56,z+2.6,.32,.17,4.9);for(let j=-1;j<=1;j++)b.box('steel',s*17.43,7.5,z+2.6+j*1.15,.08,2.1,.07)}for(let z=-24,j=0;z<=24;z+=6,j++){if(s<0&&j===2||s>0&&j===6){interiorOffice(b,s*13.0,z,s);continue;}rack(b,s*10.9,z,438+j*51+s);if(j%2===0)rack(b,s*14.75,z,830+j*30+s);if(j%3===0){pallet(b,s*8.8,z);crate(b,s*8.8,z,.15)}}for(let j=0;j<6;j++){let zz=-31+j*12;skylineBlock(b,s*(27+j%2*4),zz,-.25,8.9,10.8,14+j%4*4,3270+j*17+s)}b.box('yellow',s*7.8,.016,0,.105,.017,59);b.box('steel',s*15.05,6.4,0,3.5,.15,50);for(let z=-24;z<25;z+=1.4)b.box('steel',s*13.4,7,z,.06,1.0,.06);b.box('steel',s*13.4,7.52,0,.1,.07,50)}b.box('wall',0,10.15,0,36.4,.3,61.8);for(let z=-28;z<=28;z+=7){b.box('steel',0,9.65,z,35.8,.24,.35);for(let s of [-1,1]){b.beam('steel',[0,9.65,z],[s*17.8,9.15,z],.17);b.beam('steel',[s*2,9.65,z],[s*8.4,8.8,z],.15);b.beam('steel',[s*8.4,8.8,z],[s*15.6,9.65,z],.15);b.box('darkmetal',s*4.5,8.4,z,3.2,.16,.72);b.box('cold',s*4.5,8.29,z,2.9,.085,.55)}if(z%14===0)fan(b,0,8.2,z)}for(let s of [-1,1]){b.box('brick',0,2,s*30.4,36,4,.72);b.box('wall',0,7.2,s*30.4,36,6.4,.52);for(let x of [-11,0,11]){b.box('darkmetal',x,2.4,s*30,s*0+5.9,4.6,.28);for(let j=0;j<19;j++)b.box('steel',x,.35+j*.225,s*29.84,5.65,.095,.07)}}b.sign('ГОТЭМСКИЙ СКЛАД',0,6.0,29.88,4.2,.85,PI);puddles(b,827,25,15,53);b.lamp(-4.5,8,-7,0xbce7ff,88,16);b.lamp(4.5,8,7,0xf2cda4,96,16)}
 function group(T,p,x=0,y=0,z=0){let o=new T.Group();o.position.set(x,y,z);p.add(o);return o}
 function bevel(T,w,h,d,r=.055){r=Math.min(r,w*.2,h*.2,d*.2);let a=w/2-r,c=h/2-r,s=new T.Shape();s.moveTo(-a,-c);s.lineTo(a,-c);s.lineTo(a,c);s.lineTo(-a,c);s.closePath();let dep=d-2*r,g=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:3,steps:1});g.translate(0,0,-dep/2);return g}
-function wheel(b,p,x,y,z,d=.78,width=.25,s=1){let o=group(b.T,p,x,y,z);o.rotation.z=PI/2;b.loose('tire','rubber',o,0,0,0,d,width,d);b.loose('round','steel',o,0,s*(width*.52),0,d*.64,.045,d*.64);b.loose('round','darkmetal',o,0,s*(width*.62),0,d*.46,.03,d*.46);for(let i=0;i<6;i++){b.loose('box','batTrim',o,0,s*(width*.65),0,.035,.02,d*.44,0,i*PI/6);b.loose('box','chrome',o,0,s*(width*.67),0,.008,.015,d*.42,0,i*PI/6+PI/12)}b.loose('round','chrome',o,0,s*(width*.70),0,d*.13,.025,d*.13);return o}
-function hull(T,stations){const p=[],u=[],idx=[],n=12;for(let j=0;j<stations.length;j++){let[z,w,lo,hi]=stations[j];for(let i=0;i<=n;i++){let a=TAU*i/n;p.push(Math.sin(a)*w,(hi+lo)/2+(hi-lo)/2*Math.cos(a),z);u.push(i/n,j/(stations.length-1))}}for(let j=0;j<stations.length-1;j++)for(let i=0;i<n;i++){let a=j*(n+1)+i,b=a+1,c=a+n+1,d=c+1;idx.push(a,d,b,a,c,d)}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(idx);g.computeVertexNormals();return g}
-function canopyGeo(T,stations,a0=-PI/2,a1=PI/2){const p=[],uv=[],idx=[],N=28;for(let j=0;j<stations.length;j++){let[z,w,base,hi]=stations[j];for(let i=0;i<=N;i++){let a=a0+(a1-a0)*i/N;p.push(Math.sin(a)*w,base+(hi-base)*Math.cos(a),z);uv.push(i/N,j/(stations.length-1))}}for(let j=0;j<stations.length-1;j++)for(let i=0;i<N;i++){let a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.push(a,c,b,b,c,d)}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+// A rounded shoulder and recessed, staggered tread are one indexed tire mesh.
+// Its maximum radius and axle stay exactly where the original rolling rig expects.
+const VEHICLE_TREADS=new WeakMap();
+function wheelTreadGeo(T){
+ if(VEHICLE_TREADS.has(T))return VEHICLE_TREADS.get(T);
+ const profile=[[.34,-.48],[.40,-.48],[.455,-.43],[.485,-.32],[.496,-.23],[.5,-.10],[.498,0],[.5,.10],[.496,.23],[.485,.32],[.455,.43],[.40,.48],[.34,.48],[.34,-.48]];
+ const n=96,p=[],uv=[],idx=[];
+ for(let j=0;j<profile.length;j++){
+  const [radius,y]=profile[j],onTread=1-clamp((Math.abs(y)-.18)/.19,0,1);
+  for(let i=0;i<=n;i++){
+   const a=TAU*i/n,phase=24*a+Math.abs(y)*9,groove=Math.max(0,Math.cos(phase))**10;
+   const r=radius-onTread*.015*groove;
+   p.push(Math.sin(a)*r,y,Math.cos(a)*r);uv.push(i/n,j/(profile.length-1));
+  }
+ }
+ for(let j=0;j<profile.length-1;j++)for(let i=0;i<n;i++){
+  const a=j*(n+1)+i,b=a+1,c=a+n+1,d=c+1;idx.push(a,b,d,a,d,c);
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ smoothVehicleSeam(g,profile.length,n);g.userData.sharedCache=true;VEHICLE_TREADS.set(T,g);return g;
+}
+function wheel(b,p,x,y,z,d=.78,width=.25,s=1){
+ const T=b.T,o=group(T,p,x,y,z);o.rotation.z=PI/2;
+ b.loose(wheelTreadGeo(T),'rubber',o,0,0,0,d,width,d);
+ // The dish, bead and separated spoke faces are present on both sides: the
+ // rotating group retains its original transform, not two extra animated rigs.
+ for(const side of [s,-s]){
+  const face=side*width;
+  b.loose('round','darkmetal',o,0,face*.43,0,d*.66,.042,d*.66);
+  b.loose('round','steel',o,0,face*.51,0,d*.60,.034,d*.60);
+  b.loose('round','darkmetal',o,0,face*.60,0,d*.52,.018,d*.52);
+  b.loose(new T.TorusGeometry(d*.323,d*.015,7,48),'chrome',o,0,face*.55,0,1,1,1,PI/2);
+  b.loose(new T.TorusGeometry(d*.405,d*.006,5,48),'rubber',o,0,face*.481,0,1,1,1,PI/2);
+  for(let i=0;i<5;i++){
+   const a=i*TAU/5;
+   for(const q of [-1,1]){
+    const t=a+q*.17,r=d*.18;
+    b.loose('box','batTrim',o,Math.sin(t)*r,face*.66,Math.cos(t)*r,d*.039,.018,d*.29,0,t);
+    b.loose('box','chrome',o,Math.sin(t)*r,face*.697,Math.cos(t)*r,d*.010,.008,d*.22,0,t);
+   }
+   const bolt=a+PI/5;
+   b.loose('round','chrome',o,Math.sin(bolt)*d*.079,face*.69,Math.cos(bolt)*d*.079,d*.032,.017,d*.032);
+  }
+  b.loose('round','chrome',o,0,face*.70,0,d*.13,.025,d*.13);
+ }
+ return o;
+}
+function smoothVehicleSeam(g,count,n){
+ const a=g.attributes.normal;
+ for(let j=0;j<count;j++){
+  const i=j*(n+1),k=i+n,x=a.getX(i)+a.getX(k),y=a.getY(i)+a.getY(k),z=a.getZ(i)+a.getZ(k),l=Math.hypot(x,y,z)||1;
+  a.setXYZ(i,x/l,y/l,z/l);a.setXYZ(k,x/l,y/l,z/l);
+ }
+}
+// Smooth longitudinal highlights while preserving every authored cross-section
+// and preventing cubic overshoot beyond the station's segment dimensions.
+function vehicleRings(stations,steps=3){
+ const out=[],slope=(j,k)=>{if(j===0)return(stations[1][k]-stations[0][k])/(stations[1][0]-stations[0][0]);
+  if(j===stations.length-1)return(stations[j][k]-stations[j-1][k])/(stations[j][0]-stations[j-1][0]);
+  const a=(stations[j][k]-stations[j-1][k])/(stations[j][0]-stations[j-1][0]),c=(stations[j+1][k]-stations[j][k])/(stations[j+1][0]-stations[j][0]);
+  return a*c<=0?0:2*a*c/(a+c);};
+ for(let j=0;j<stations.length-1;j++){
+  const a=stations[j],b=stations[j+1],d=b[0]-a[0];
+  for(let i=0;i<steps;i++){
+   const u=i/steps,u2=u*u,u3=u2*u,q=[a[0]+u*d];
+   for(let k=1;k<4;k++)q.push(clamp((2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*d*slope(j,k)+(-2*u3+3*u2)*b[k]+(u3-u2)*d*slope(j+1,k),Math.min(a[k],b[k]),Math.max(a[k],b[k])));
+   out.push(q);
+  }
+ }
+ out.push(stations[stations.length-1]);return out;
+}
+function hull(T,stations){
+ const rings=vehicleRings(stations),p=[],uv=[],idx=[],n=32;
+ for(let j=0;j<rings.length;j++){
+  const [z,w,lo,hi]=rings[j];
+  for(let i=0;i<=n;i++){
+   const a=TAU*i/n;p.push(Math.sin(a)*w,(hi+lo)/2+(hi-lo)/2*Math.cos(a),z);uv.push(i/n,j/(rings.length-1));
+  }
+ }
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,c=a+n+1,d=c+1;idx.push(a,d,b,a,c,d)}
+ // Separate end-cap vertices preserve a crisp seam instead of reflecting
+ // the end as an open hollow shell or blending the cap into the side panel.
+ for(const j of [0,rings.length-1]){
+  const [z,w,lo,hi]=rings[j],center=p.length/3,mid=(lo+hi)/2;p.push(0,mid,z);uv.push(.5,.5);
+  for(let i=0;i<=n;i++){
+   const a=TAU*i/n;p.push(Math.sin(a)*w,mid+(hi-lo)/2*Math.cos(a),z);uv.push(.5+.5*Math.sin(a),.5+.5*Math.cos(a));
+  }
+  for(let i=0;i<n;i++){if(j===0)idx.push(center,center+1+i,center+2+i);else idx.push(center,center+2+i,center+1+i);}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();smoothVehicleSeam(g,rings.length,n);return g;
+}
+function canopyGeo(T,stations,a0=-PI/2,a1=PI/2,dense=false){
+ const rings=dense?stations:vehicleRings(stations),p=[],uv=[],idx=[],N=40;
+ for(let j=0;j<rings.length;j++){
+  const [z,w,base,hi]=rings[j];
+  for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N;p.push(Math.sin(a)*w,base+(hi-base)*Math.cos(a),z);uv.push(i/N,j/(rings.length-1));}
+ }
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.push(a,c,b,b,c,d)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+}
 function fenderArch(T,side,z0){
  const pos=[],uv=[],idx=[],N=28,R=8;for(let i=0;i<=N;i++)for(let j=0;j<=R;j++){let a=PI*i/N,u=j/R,x=side*(.70+.58*u),rad=.483+.122*Math.sin(PI*u)**.7;pos.push(x,.445+rad*Math.sin(a),z0+rad*Math.cos(a));uv.push(i/N,u)}
  for(let i=0;i<N;i++)for(let j=0;j<R;j++){let a=i*(R+1)+j,b=a+1,c=a+R+1,d=c+1;signedPush(idx,a,b,c,d,side)}
@@ -242,8 +339,9 @@ else if(simple){put(hull(T,[[-2.06,.69,.32,.55],[-1.85,.88,.31,.70],[-1.39,.98,.
 else{rb(body,0,1.17,-1.23,1.94,1.52,2.32,.10);rb(body,0,.81,1.88,1.95,.47,.94,.10);rb(body,0,1.91,-.97,1.98,.16,2.79,.07)}
 if(bat){
  const bubble=[[-.90,.32,.78,.85],[-.66,.57,.86,1.31],[-.42,.78,.91,1.61],[-.19,.86,.98,1.76],[.24,.88,1.00,1.81],[.52,.83,1.04,1.75],[.79,.70,1.04,1.54],[1.08,.54,1.05,1.21],[1.24,.39,1.055,1.105]];
- put(canopyGeo(T,bubble),'glass',0,0,0);put(canopyGeo(T,bubble.slice(1,-1),-.37,.37),body,0,.013,0);
- for(let s of [-1,1])for(let a of [s*.38,s*1.38]){let pts=bubble.map(([z,w,lo,hi])=>new T.Vector3(Math.sin(a)*w,lo+(hi-lo)*Math.cos(a)+.008,z));put(new T.TubeGeometry(new T.CatmullRomCurve3(pts),28,.025,7,false),'batCar',0,0,0)}
+ const smoothBubble=vehicleRings(bubble);
+ put(canopyGeo(T,smoothBubble,-PI/2,PI/2,true),'glass',0,0,0);put(canopyGeo(T,smoothBubble.filter(r=>r[0]>=bubble[1][0]&&r[0]<=bubble[bubble.length-2][0]),-.37,.37,true),body,0,.013,0);
+ for(let s of [-1,1])for(let a of [s*.38,s*1.38]){let pts=smoothBubble.map(([z,w,lo,hi])=>new T.Vector3(Math.sin(a)*w,lo+(hi-lo)*Math.cos(a)+.008,z));put(new T.TubeGeometry(new T.CatmullRomCurve3(pts),28,.025,7,false),'batCar',0,0,0)}
  for(let j of [1,3,7]){let [z,w,lo,hi]=bubble[j],pts=[];for(let i=0;i<=20;i++){let a=-PI/2+i*PI/20;pts.push(new T.Vector3(Math.sin(a)*w,lo+(hi-lo)*Math.cos(a),z))}put(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.021,7,false),'batTrim',0,0,0)}
  put(hull(T,[[-.80,.86,.30,.68],[-.32,.98,.30,.70],[.20,1.06,.29,.72],[.80,.93,.32,.80]]),body,0,0,0);
  put(hull(T,[[-.96,.57,.42,.71],[-.66,.82,.50,.92],[-.42,.84,.59,1.10]]),body,0,0,0);for(let s of [-1,1]){rb(body,s*.91,.505,-.03,.27,.25,1.55,.075);rb('batTrim',s*1.015,.34,-.03,.10,.075,1.88,.02)}
