@@ -16,6 +16,8 @@ def port():
  s=socket.socket();s.bind(('127.0.0.1',0));p=s.getsockname()[1];s.close();return p
 
 def run(bundle,expected_duration):
+ global LOG
+ LOG=ROOT/'qa'/f'LIVE_FINAL_TRANSPORT_{expected_duration}_{int(time.time())}.log'
  with tempfile.TemporaryDirectory(prefix='gotham-live-two-local-') as name:
   hr,gr=Path(name)/'host',Path(name)/'guest'
   with zipfile.ZipFile(bundle) as z:check(z.testzip() is None,'ZIP CRC');z.extractall(hr);z.extractall(gr)
