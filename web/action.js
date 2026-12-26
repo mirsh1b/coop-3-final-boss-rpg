@@ -93,7 +93,9 @@ function footPose(T,r,id,b,p,time,speed,distance,hit,injury){let k=TYPE(b),hero=
  else if(k==='cover'||k==='rescue'){rotate(r,'torso',.29*v,0,id==='A'?-.17*v:.17*v);rotate(r,'head',.13*v);for(let side of ['L','R']){rotate(r,'thigh'+side,-.48*v);rotate(r,'shin'+side,.78*v);rotate(r,'upperArm'+side,-.63*v,0,(side==='L'?-1:1)*.18*v);rotate(r,'lowerArm'+side,-.62*v)}}
  else if(k==='humor'&&hero){rotate(r,'head',-.13*v,.33*Math.sin(p*TAU)*v,-.14*v);rotate(r,'upperArmL',-.52*v,0,-.78*v);rotate(r,'upperArmR',-.6*v,0,.63*v);rotate(r,'lowerArmL',-.81*v);rotate(r,'lowerArmR',-.75*v)}
  else if(['exchange','tension','reveal','impact'].includes(k)){rotate(r,'head',.09*v,.21*Math.sin(p*TAU)*v);rotate(r,'torso',.05*v,-.15*v,.04*v);rotate(r,'upperArmR',-.58*v,0,.22*v);rotate(r,'lowerArmR',-.66*v);rotate(r,'upperArmL',-.24*v);}
- if(hit){rotate(r,'torso',-.36*hit,0,.28*hit);rotate(r,'head',-.25*hit,0,.12*hit);rotate(r,'thighR',-.25*hit);rotate(r,'shinR',.44*hit)}
+ if(hit){rotate(r,'torso',-.36*hit,0,.28*hit);rotate(r,'head',-.25*hit,0,.12*hit);rotate(r,'thighR',-.25*hit);rotate(r,'shinR',.44*hit);
+  if(hero){rotate(r,'upperArmL',-.26*hit,0,-.18*hit);rotate(r,'lowerArmL',-.31*hit);rotate(r,'upperArmR',-.13*hit,0,.12*hit);}}
+
  if(injury){rotate(r,'torso',.13*injury,0,id==='A'?-.10*injury:.10*injury);rotate(r,'head',.12*injury)}
  // The boot sole is part of the rigid shin mesh. During the planted half
  // of the gait counter-rotate the shin against the thigh so the whole
@@ -459,12 +461,34 @@ export function createAction(T,scene,actors,world,location){
        const stride=Math.sin(q.distance/1.05*TAU+id.charCodeAt(0)),lift=str*S(q.speed/.55);
        for(const side of ['L','R']){const sign=side==='L'?-1:1;arm(T,r,side,point(T,r,'torso',[sign*.255,.31+sign*.055*stride,.49+sign*.075*stride]),lift*.83,true);}
       }
-      if(q.ambient&&q.panic){rotate(r,'head',.10*q.panic,(id.endsWith('1')?.44:-.35)*q.panic);rotate(r,'upperArmL',-.42*q.panic,0,-.17*q.panic);rotate(r,'lowerArmL',-.48*q.panic);}
+      if(q.ambient&&q.panic){
+       // Independently authored crowd reactions: look over a shoulder, shield
+       // the face, or hurry with elbows tucked. No new actors or clocks.
+       const v=q.panic,variant=Number(id.slice(7))%3;
+       if(variant===1){rotate(r,'head',.10*v,.44*v);rotate(r,'upperArmL',-.42*v,0,-.17*v);rotate(r,'lowerArmL',-.48*v);}
+       else if(variant===2){rotate(r,'head',.16*v,-.30*v);rotate(r,'upperArmR',-.60*v,0,.18*v);rotate(r,'lowerArmR',-.72*v);}
+       else{rotate(r,'head',.11*v,-.18*v);rotate(r,'torso',.10*v,0,-.09*v);for(const side of ['L','R']){rotate(r,'upperArm'+side,-.21*v,0,(side==='L'?-1:1)*.08*v);rotate(r,'lowerArm'+side,-.29*v);}}
+      }
       if(q.gliding&&id==='A'){let v=q.glideAmount,walkQ=Object.fromEntries(joints.filter(j=>r[j]?.quaternion).map(j=>[j,r[j].quaternion.clone()]));reset(r,base[id]);r.root.rotation.x=.46*v;rotate(r,'torso',.30,0,.045*Math.sin(time));rotate(r,'head',-.34,.03*Math.sin(time));for(let side of ['L','R']){rotate(r,'upperArm'+side,-.62,0,side==='L'?-1.30:1.30);rotate(r,'lowerArm'+side,-.24);rotate(r,'thigh'+side,side==='L'?-.88:-.69);rotate(r,'shin'+side,side==='L'?.92:.76)}for(let [j,qq] of Object.entries(walkQ))r[j].quaternion.slerp(qq,1-v);}
       const bridge=q.poseBridge,blend=bridge?.amount||0;if(blend>0){const walk=Object.fromEntries(joints.filter(j=>r[j]?.quaternion).map(j=>[j,r[j].quaternion.clone()]));reset(r,base[id]);ridePose(r,bridge.kind,b,p,time,hit,id);for(let [j,qq] of Object.entries(walk))r[j].quaternion.slerp(qq,1-blend);}
       let sy=sampledFootY(T,r,base[id].footSamples),rest=base[id].actualSole;if(!Number.isFinite(sy)||!Number.isFinite(rest)){sy=soleY(T,r);rest=base[id].sole;}if(Number.isFinite(sy)&&Number.isFinite(rest)){const ground=(location==='dock'||location==='street'||location==='road')?.010:.012;r.root.position.y+=C(ground+(q.y||0)-sy,-.44,.32)*(1-blend)*(q.gliding?0:1);}
     }
-    let knock=events.filter(e=>e.knockdown&&e.target===id&&!e.fatalId&&time>=e.time&&time<e.time+2.2).at(-1);if(knock&&!dead[id]){let age=time-knock.time,v=S(age/.45)*S((2.2-age)/.7);r.root.rotation.z+=(id==='enemy2'?-1:1)*1.12*v;r.root.position.y-=.15*v;rotate(r,'thighL',-.33*v);rotate(r,'shinL',.55*v);rotate(r,'upperArmR',-.5*v,0,.4*v);if(r.prop)r.prop.visible=v<.18}
+    let knock=events.filter(e=>e.knockdown&&e.target===id&&!e.fatalId&&time>=e.time&&time<e.time+2.2).at(-1);
+    if(knock&&!dead[id]){
+      // An intermediate stumble recovers before the very same pre-existing
+      // counter-light cue; a final authored knockdown still stays down below.
+      const age=time-knock.time,counter=events.find(e=>e.kind==='burst'&&e.actor===id&&e.time>knock.time&&e.time<knock.time+2.2),rise=counter?S((time-counter.time+.62)/.54):0;
+      const v=S(age/.45)*S((2.2-age)/.7)*(1-rise),style=knock.style,sign=id==='enemy2'?-1:1;
+      const roll=style==='agile'?.78:style==='grapple'?.80:style==='sweep'?1.09:style==='heavy'?1.00:1.12;
+      r.root.rotation.z+=sign*roll*v;r.root.position.y-=.15*v;
+      rotate(r,'thighL',-.33*v);rotate(r,'shinL',.55*v);rotate(r,'upperArmR',-.50*v,0,.40*v);
+      if(style==='heavy'){rotate(r,'torso',-.18*v,0,.08*v);rotate(r,'head',-.12*v);rotate(r,'upperArmL',-.27*v,0,-.28*v);rotate(r,'lowerArmL',-.29*v);}
+      else if(style==='agile'){rotate(r,'torso',-.08*v,sign*.25*v,-sign*.10*v);rotate(r,'head',-.07*v,-sign*.16*v);rotate(r,'upperArmL',-.46*v,0,-.26*v);rotate(r,'lowerArmL',-.45*v);}
+      else if(style==='grapple'){rotate(r,'torso',.16*v,-sign*.14*v);rotate(r,'head',.10*v);for(const side of ['L','R']){rotate(r,'upperArm'+side,-.28*v,0,(side==='L'?-1:1)*.16*v);rotate(r,'lowerArm'+side,-.48*v);}}
+      else if(style==='sweep'){rotate(r,'torso',.10*v,0,sign*.14*v);rotate(r,'upperArmL',-.12*v,0,-.64*v);rotate(r,'upperArmR',.22*v,0,.35*v);rotate(r,'lowerArmL',-.23*v);}
+      else if(style==='shove'){rotate(r,'torso',-.20*v);rotate(r,'head',-.12*v);rotate(r,'upperArmL',-.45*v,0,-.35*v);rotate(r,'lowerArmL',-.23*v);}
+      if(r.prop)r.prop.visible=v<.18;
+    }
     if(knocked[id]&&!dead[id]){const e=knocked[id],q=knockAnchor(e),v=S((time-e.time)/.55);for(let [j,rot] of Object.entries(base[id].q))r[j].quaternion.slerp(rot,v);if(v>=1){r.root.position.set(q.x,base[id].y+.20,q.z);r.root.rotation.set(0,q.heading,(id==='enemy2'?-1:1)*Math.PI*.5);}else{r.root.position.set(L(r.root.position.x,q.x,v),L(r.root.position.y,base[id].y+.20,v),L(r.root.position.z,q.z,v));r.root.rotation.y=angle(r.root.rotation.y,q.heading,v);r.root.rotation.z=(id==='enemy2'?-1:1)*Math.PI*.5*v;}rotate(r,'torso',.10*v);rotate(r,'head',.08*v);rotate(r,'thighL',-.18*v,0,.06*v);rotate(r,'shinL',.21*v);rotate(r,'upperArmL',-.33*v,0,-.55*v);rotate(r,'upperArmR',-.16*v,0,.28*v);if(r.prop)r.prop.visible=false;}
     if(dead[id]){let f=dead[id],a=fatalAnchor(f,bs),v=S((time-f.at)/.78);for(let [j,rot] of Object.entries(base[id].q))r[j].quaternion.slerp(rot,v);r.root.position.set(a.ledge?L((W.platformEdge?.x??-8.65)+.23,a.x,v):a.x,L(base[id].y,(a.y||0)+.24,v),a.z);r.root.rotation.set(0,a.heading,(id==='enemy2'?-1:1)*Math.PI*.5*v);rotate(r,'torso',.15*v);rotate(r,'thighL',-.19*v,0,.11*v);rotate(r,'shinL',.21*v);rotate(r,'upperArmL',-.38*v,0,-.54*v);rotate(r,'upperArmR',-.17*v,0,.29*v);if(r.prop)r.prop.visible=false;}
     if(hero&&id==='B'&&!q.seated){let vlt=events.find(e=>e.kind==='vault'&&Math.abs(time-e.time)<.75);if(vlt){let u=Math.sin(C((time-vlt.time+.75)/1.5,0,1)*Math.PI);r.root.position.y+=.21*u;rotate(r,'thighL',-.75*u);rotate(r,'shinL',.82*u);rotate(r,'thighR',.20*u);rotate(r,'head',-.14*u)}}
