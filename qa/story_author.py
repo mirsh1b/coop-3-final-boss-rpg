@@ -163,7 +163,7 @@ def _shift_after(node,threshold,delta):
    elif isinstance(v,(dict,list)):_shift_after(v,threshold,delta)
  elif isinstance(node,list):
   for item in node:_shift_after(item,threshold,delta)
-def build():
+def _build_780():
  story=_build_720();story['duration']=780;story['storyVersion']='2.4'
  terminal=story['scenes'][4]
  # b36 ends at insertion boundary and must retain that end; shift only the
@@ -181,6 +181,62 @@ def build():
  terminal['dialogue'].sort(key=lambda d:d['at'])
  _shift_after(story['scenes'][5],0,60)
  _shift_after(story['endings'],0,60)
+ return story
+
+# Final 15-minute active film. Add rooftop obstacle/set-piece without padding.
+ROOF_INSERT=(
+ (65,741,753,"pursuit","both","action",.91,["wide","track","side"],"Мокрая аварийная дорожка на крыше вспыхивает огнями. Герои быстро идут вдоль вентиляционных коробов, обходя закрытый переход."),
+ (66,753,768,"clash","both","action",.94,["wide","shoulder","counter"],"Оставшийся Зелёный Гоблин появляется возле накренившейся декорационной панели. Из дождя неожиданно выступает Человек-паук, придерживает панель и открывает героям путь; короткая постановочная схватка продолжается. Новых смертей нет."),
+ (67,768,777,"humor","B","humor",.49,["two","hero","side"],"Робин шутит о трёх героях и отсутствии зонта; мокрые плащи хлещут от ветра, Бэтмен бросает выразительный взгляд."),
+ (68,777,791,"escape","A","action",.94,["track","wide","side"],"На крыше между сервисными площадками открыт короткий вымышленный промежуток. Бэтмен раскрывает плащ и выполняет киношное планирование к соседней платформе; Робин движется по соседнему настилу, удерживая футляр."),
+ (69,791,803,"rescue","B","action",.86,["wide","two","track"],"Взрослый рабочий крыши не может встать рядом с перекошенной вентиляционной панелью. Робин и Бэтмен помогают освободить проход, рабочий уходит живым."),
+ (70,803,815,"pursuit","both","action",.91,["wide","track","shoulder"],"Зелёный Гоблин снова появляется в ливне, бросает театральный вызов. Герои продолжают движение по крыше, не оставляя запись."),
+ (71,815,824,"humor","B","humor",.48,["two","side"],"Мокрый край плаща Бэтмена на секунду цепляется за тупой знак на крыше. Робин освобождает ткань, Бэтмен невозмутимо отступает."),
+ (72,824,841,"escape","both","action",.95,["track","wide","counter"],"Огни города дрожат в мокрых панелях; герои вновь движутся рядом через техническую площадку. Позади остаётся короткая театральная вспышка, никто вновь не погибает."),
+ (73,841,853,"tension","both","serious",.37,["dialogue","two"],"У открытого вида на ночной Готэм герои на мгновение замедляются. Они проверяют футляр и смотрят друг на друга, вспоминая, почему запись должна попасть к людям."),
+ (74,853,861,"escape","both","action",.86,["wide","track","side"],"Герои проходят мимо последней световой стойки к сигнальному аппарату. Робин сохраняет футляр, Бэтмен держится рядом. В городе проступает рассвет."),
+)
+ROOF_DIALOG=(
+ (12,743,4,"A",None,"Площадка закрыта. Ищем другой проход."),
+ (13,749,3,"B",None,"Ветер всё сильнее."),
+ (14,757,4,"ambient1","Человек-паук","Я здесь ненадолго. Проход открыт."),
+ (15,763,4,"B",None,"Вот это я понимаю, помощь."),
+ (16,769,4,"B",None,"Три героя, а зонта ни одного."),
+ (17,774,3,"A",None,"Зонт бы уже улетел."),
+ (18,781,4,"A",None,"Держи футляр ближе."),
+ (19,787,4,"B",None,"Держу. Ветер не заберёт."),
+ (20,794,4,"B",None,"Там человек не может подняться."),
+ (21,800,3,"A",None,"Мы не бросаем людей."),
+ (22,806,4,"enemy3","Зелёный Гоблин","Город не любит героев с обещаниями."),
+ (23,816,4,"B",None,"Я думал, плащи умеют всё."),
+ (24,821,3,"A",None,"Плащ не думает за тебя."),
+ (25,831,4,"B",None,"Слышишь? Сигнальная лампа рядом."),
+ (26,845,4,"A",None,"Запись должна дойти. Не потеряем друг друга."),
+ (27,855,4,"B",None,"Вместе. Осталось совсем немного."),
+)
+EXTRA_CAMEOS=(
+ (0,"ambient1","guest-madagascar-penguin","Пингвин из Мадагаскара","DreamWorks parody","madagascar-penguin","оригинальная стилизованная чёрно-белая фигурка пингвина","b03",26.4," Рядом с ящиком неожиданно появляется короткий комический пингвин и салютует грузу."),
+ (1,"enemy2","villain-penguin","Пингвин","DC","penguin","оригинальный цилиндр, формальный тёмный костюм и декоративный зонт","b12",136.8," Появляется известный вымышленный противник Пингвин в оригинальном костюме."),
+ (4,"ambient1","guest-streamer-parody","Папич — пародия на стримера","Original nonviolent parody","streamer-parody","вымышленный взрослый геймер в наушниках; без портретного сходства с реальным человеком или имитации голоса","b61",599.4," В кадре на мгновение появляется комический взрослый стример в наушниках; он недоумённо смотрит на билетный автомат и не участвует в конфликте."),
+ (5,"ambient1","guest-spider-man","Человек-паук","Marvel","spider-man","оригинальная стилизованная красно-синяя маска и костюм","b66",756.2,""),
+)
+def build():
+ story=_build_780();story['duration']=900;story['storyVersion']='2.5';roof=story['scenes'][5];roof['end']=900
+ for b in roof['beats'][5:]:_shift_after(b,741,120)
+ _shift_after(roof['dialogue'],741,120);_shift_after(roof['choices'],741,120)
+ ins=[dict(id=f'b{n}',at=at,end=end,type=typ,focus=focus,category=cat,intensity=intens,visual=visual,action=visual,shotPlan=shots) for n,at,end,typ,focus,cat,intens,shots,visual in ROOF_INSERT]
+ roof['beats'][5:5]=ins
+ for n,at,dur,sp,name,text in ROOF_DIALOG:
+  d=dict(id=f'd06_{n}',at=at,duration=dur,speaker=sp,text=text)
+  if name:d['speakerName']=name
+  roof['dialogue'].append(d)
+ roof['dialogue'].sort(key=lambda d:d['at']);_shift_after(story['endings'],0,120)
+ for ix,slot,ident,name,universe,style,appearance,bid,reveal,append in EXTRA_CAMEOS:
+  sc=story['scenes'][ix];cameo=dict(id=ident,name=name,universe=universe,style=style,appearance=appearance,beatId=bid,revealAt=reveal)
+  if slot.startswith('ambient'):sc['cast'][slot]=dict(id=ident,adult=True,type='ambient-cameo',description=name,cameo=cameo)
+  else:sc['cast'][slot].update(id=ident,description=name,cameo=cameo)
+  b=next(b for b in sc['beats'] if b['id']==bid);b['cameo']=dict(actor=slot,style=style,revealAt=reveal)
+  if append:b['visual']+=append;b['action']+=append
  return story
 
 if __name__=='__main__':
