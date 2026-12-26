@@ -8,7 +8,7 @@ import numpy as np
 from scipy.signal import butter,sosfilt
 ROOT=Path(__file__).resolve().parents[2];DIR=ROOT/'web'/'audio';DIR.mkdir(exist_ok=True)
 FS=32000;PI=np.pi;R=np.random.default_rng(20261226)
-LOC=['dock','street','warehouse','road','terminal','roof'];BOUNDS=[0,100,200,300,520,680,900]
+LOC=['dock','street','warehouse','road','terminal','roof'];BOUNDS=[0,100,200,300,520,680,990]
 FALLBACK={loc:{'location':loc,'start':BOUNDS[i],'end':BOUNDS[i+1],'beats':[]} for i,loc in enumerate(LOC)}
 # Authoring fallback before screenplay restoration: actual scene span and fictional vehicle mood phases.
 FALLBACK['road']['beats']=[{'at':300,'end':348,'category':'action','vehicle':{'kind':'van'}},{'at':348,'end':360,'category':'action','vehicle':{'kind':'batmobile'}},{'at':360,'end':376,'category':'action','vehicle':{'kind':'batmobile'}},{'at':376,'end':392,'category':'humor','vehicle':{'kind':'batmobile'}},{'at':392,'end':412,'category':'action','vehicle':{'kind':'micro'}},{'at':412,'end':428,'category':'humor','vehicle':{'kind':'micro'}},{'at':428,'end':456,'category':'action','vehicle':{'kind':'micro'}},{'at':456,'end':520,'category':'action','vehicle':{'kind':'batmobile'}}]
@@ -74,6 +74,7 @@ def score(name,bpm,prog,motif,lev):
   if name=='roof':
    intensity*=np.interp(frac,[0,.32,.72,1],[.9,1,1,.22]);ch=prog[-1] if frac>.86 else ch
    if length>100 and 61<=sec<181:ch=prog[(k//2+1+(k//8)%2)%len(prog)];intensity=min(1.,intensity*1.12) if cat=='action' else intensity
+   if length>=300 and 181<=sec<271:ch=prog[(3+k//2+(k//6)%2)%len(prog)];intensity=min(1.,intensity*1.08) if cat=='action' else intensity*.80
   if name=='terminal':
    intensity*=np.interp(frac,[0,.22,.48,.74,1],[.63,.93,.49,.95,.58])
    # Extended platform set-piece gets its own development of the original harmony, not a loop.
@@ -100,6 +101,11 @@ def score(name,bpm,prog,motif,lev):
    add(y,drum(.36,'knock'),sec+beat*1.2,.045*intensity,(-1)**k*.6);add(y,tone(ch[3],beat*2.35,'brass'),sec+beat*2.15,.023*intensity,.4*(-1)**k)
   if name=='roof' and length>100 and 61<=sec<181 and cat=='action' and intensity>.50:
    add(y,tone(ch[1]+12,beat*2.15,'texture'),sec+.25*beat,.028*intensity,-.76);add(y,drum(.33,'knock'),sec+beat*2.75,.045*intensity,.55*(-1)**k)
+  if name=='roof' and length>=300 and 181<=sec<271:
+   # Intimate first-person mission development: sparse original suspense pulse, then action accents.
+   add(y,tone(ch[0]-12,beat*1.7,'bass'),sec+beat*.4,.043*(.7+intensity),0)
+   if cat=='action' and intensity>.52:add(y,drum(.38,'knock'),sec+beat*1.4,.046*intensity,(-1)**k*.45)
+   if cat!='action':add(y,tone(motif[(k*3+1)%len(motif)],beat*1.6,'felt'),sec+beat*.35,.035,-.38)
   if name=='road' and veh=='micro':
    for j,p in enumerate((.75,2.15,3.55)):add(y,tone(ch[2]+12+(3 if j==1 else 0),beat*.8,'pulse'),sec+beat*p,.042*(.8+intensity),(-1)**j*.45)
   if k%8==7:
@@ -138,7 +144,7 @@ def ambience(name):
   for i in range(2):y[:,i]=.09*noise(n,75,2400)*(.57+.3*np.sin(2*PI*.12*t+i)+.12*np.sin(2*PI*.31*t))+.035*noise(n,35,180)
   for sec in ((22,66,104,141,178) if length>100 else (22,66)):add(y,tone(34,3,'brass'),sec,.016,.8)
   if length>100:
-   for j,sec in enumerate((62,86,109,137,159,179)):
+   for j,sec in enumerate((62,86,109,137,159,179,193,215,238,261,283) if length>=300 else (62,86,109,137,159,179)):
     u=tt(4.0);x=(.56*noise(len(u),110,3300)+.13*noise(len(u),40,110))*env(u,.55,1.1);add(y,x,sec,.040,(-1)**j*.77)
  rain={'dock':.028,'street':.036,'warehouse':.008,'road':.031,'terminal':.010,'roof':.042}[name]
  for i in range(2):y[:,i]+=rain*noise(n,2400,12300)*(.73+.20*np.sin(2*PI*.18*t+i)+.07*np.sin(2*PI*.43*t))

@@ -1,6 +1,6 @@
 COOP CINEMA — AUDIO CREDITS / OFFLINE SOUND
 
-Original score (six distinct arrangements: three 100-second locations, a 220-second extended road sequence, a 160-second terminal sequence, and a 220-second rooftop finale; 900 seconds total), environmental stereo beds, cinematic abstract sound effects and UI cues: composed and synthesized for this film from scratch. Independent rainy neo-noir sound design; no franchise soundtrack, recognizable franchise theme or music quotation. No commercial recording, copyrighted melody, stock sample, externally downloaded sound effect or imitated performer. Sound generation and playback are entirely offline.
+Original score (six distinct arrangements: three 100-second locations, a 220-second extended road sequence, a 160-second terminal sequence, and a 310-second rooftop finale and first-person mission; 990 seconds total), environmental stereo beds, cinematic abstract sound effects and UI cues: composed and synthesized for this film from scratch. Independent rainy neo-noir sound design; no franchise soundtrack, recognizable franchise theme or music quotation. No commercial recording, copyrighted melody, stock sample, externally downloaded sound effect or imitated performer. Sound generation and playback are entirely offline.
 
 Russian actor dialogue: original screenplay text, synthesized locally using the open Piper TTS engine (GPL-3.0, used as an authoring tool only):
 https://github.com/OHF-Voice/piper1-gpl
