@@ -245,6 +245,18 @@ function wheelTreadGeo(T){
 }
 function wheel(b,p,x,y,z,d=.78,width=.25,s=1){
  const T=b.T,o=group(T,p,x,y,z);o.rotation.z=PI/2;
+ // Terminal trolley casters are only 20 cm across, not automobile rims.
+ // Keep their original radius and pivot, with a solid bearing on each face.
+ // Merge inside the wheel so non-vehicle callers also have four draw buckets.
+ if(d<=.22){
+  b.loose('tire','rubber',o,0,0,0,d,width,d);
+  for(const side of [s,-s]){
+   b.loose('round','darkmetal',o,0,side*width*.43,0,d*.66,.016,d*.66);
+   b.loose('round','steel',o,0,side*width*.58,0,d*.48,.014,d*.48);
+   b.loose('round','chrome',o,0,side*width*.70,0,d*.15,.013,d*.15);
+  }
+  mergeRigid(T,o);return o;
+ }
  b.loose(wheelTreadGeo(T),'rubber',o,0,0,0,d,width,d);
  // The dish, bead and separated spoke faces are present on both sides: the
  // rotating group retains its original transform, not two extra animated rigs.
