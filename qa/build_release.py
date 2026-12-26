@@ -15,7 +15,7 @@ def safe(name):
  return not PurePosixPath(name).is_absolute() and chr(92) not in name and all(x not in ('','.','..') and not x.endswith(('.', ' ')) and not any(c in x for c in '<>:'+chr(34)+'|?*') and x.split('.')[0].upper() not in reserved for x in PurePosixPath(name).parts)
 def pe(data):return data[:2]==b'MZ' and data[struct.unpack_from('<I',data,0x3c)[0]:struct.unpack_from('<I',data,0x3c)[0]+6]==b'PE\x00\x00\x64\x86'
 
-def collect(checkpoint=False, expected_duration=900, expected_cameos=8, expected_lines=107, expected_story_sha=None):
+def collect(checkpoint=False, expected_duration=990, expected_cameos=8, expected_lines=116, expected_story_sha=None):
  files={n:(ROOT/n).read_bytes() for n in TOP}
  for p in sorted((ROOT/'web').rglob('*')):
   if not p.is_file():continue
@@ -23,7 +23,7 @@ def collect(checkpoint=False, expected_duration=900, expected_cameos=8, expected
  if checkpoint:
   check('web/story.json' in files,'checkpoint story not ready')
  else:
-  check(CORE|{'web/audio.js','web/audio/voice-manifest.json','web/audio/ATTRIBUTION.txt'}<=files.keys(),'missing release files: '+str(sorted((CORE|{'web/audio.js','web/audio/voice-manifest.json','web/audio/ATTRIBUTION.txt'})-files.keys())))
+  check(CORE|{'web/audio.js','web/audio/voice-manifest.json','web/audio/ATTRIBUTION.txt','web/assets/ATTRIBUTION.txt'}<=files.keys(),'missing release files: '+str(sorted((CORE|{'web/audio.js','web/audio/voice-manifest.json','web/audio/ATTRIBUTION.txt','web/assets/ATTRIBUTION.txt'})-files.keys())))
  runtime=RUNTIME.read_bytes();check(digest(runtime)==SHA,'runtime SHA mismatch');bundle=json.loads(RUNTIME.with_suffix('.zip.sigstore').read_text());check(base64.b64decode(bundle['messageSignature']['messageDigest']['digest']).hex()==SHA,'official Sigstore digest mismatch')
  with zipfile.ZipFile(io.BytesIO(runtime)) as z:
   check(z.testzip() is None,'runtime CRC');
@@ -33,10 +33,10 @@ def collect(checkpoint=False, expected_duration=900, expected_cameos=8, expected
  check(pe(files['runtime/python.exe']) and pe(files['runtime/python313.dll']),'not x64 PE');check('runtime/LICENSE.txt' in files,'runtime license missing')
  with zipfile.ZipFile(io.BytesIO(files['runtime/python313.zip'])) as z:
   check(z.testzip() is None,'stdlib CRC');check(all(n in z.namelist() for n in ('http/server.pyc','socketserver.pyc','secrets.pyc','webbrowser.pyc','json/__init__.pyc','argparse.pyc','threading.pyc','subprocess.pyc','urllib/request.pyc')),'stdlib module missing')
- story=json.loads(files['web/story.json']);roles={r['id']:r for r in story['roles']};duration=story['duration'];check(duration in ((720,780,900) if checkpoint else (expected_duration,)) and len(story['scenes'])==6,'wrong final duration/scenes');story_sha=digest(files['web/story.json']);
+ story=json.loads(files['web/story.json']);roles={r['id']:r for r in story['roles']};duration=story['duration'];check(duration in ((720,780,900,990) if checkpoint else (expected_duration,)) and len(story['scenes'])==6,'wrong final duration/scenes');story_sha=digest(files['web/story.json']);
  if expected_story_sha:check(story_sha==expected_story_sha,'story differs from frozen authorized SHA');check(roles['A']['name']=='Бэтмен' and roles['B']['name']=='Робин','wrong roles');check('25+' in roles['B'].get('description','') or 'взросл' in roles['B'].get('description','').lower(),'adult Robin metadata missing');choices=sorted([c for sc in story['scenes'] for c in sc['choices']],key=lambda c:c['at']);check(len(choices)==12 and [x['owner'] for x in choices]==list('AB'*6),'wrong choices');beats=[b for sc in story['scenes'] for b in sc['beats']];split={}
  for b in beats:split[b['category']]=split.get(b['category'],0)+b['end']-b['at']
- desired={'action':duration*75//100,'humor':duration*15//100,'serious':duration*10//100};check(split==desired,'timing split mismatch '+str(split));cameos=[b['cameo'] for b in beats if b.get('cameo')];check(len(cameos) in ((3,4,8) if checkpoint else (expected_cameos,)),f'{expected_cameos} final cameo cues required');dialogue_rows=[d for sc in story['scenes'] for d in sc['dialogue']];dialogue={d['id']:d for d in dialogue_rows};check(len(dialogue)==len(dialogue_rows),'duplicate dialogue ids');
+ desired={'action':duration*.75,'humor':duration*.15,'serious':duration*.10};check(split==desired,'timing split mismatch '+str(split));cameos=[b['cameo'] for b in beats if b.get('cameo')];check(len(cameos) in ((3,4,8) if checkpoint else (expected_cameos,)),f'{expected_cameos} final cameo cues required');dialogue_rows=[d for sc in story['scenes'] for d in sc['dialogue']];dialogue={d['id']:d for d in dialogue_rows};check(len(dialogue)==len(dialogue_rows),'duplicate dialogue ids');
  if not checkpoint:check(len(dialogue)==expected_lines,f'final {expected_lines}-line story expected')
  errors=[];lines={}
  if 'web/audio/voice-manifest.json' in files:lines=json.loads(files['web/audio/voice-manifest.json']).get('lines',{})
@@ -47,11 +47,15 @@ def collect(checkpoint=False, expected_duration=900, expected_cameos=8, expected
   if 'web/audio/'+str(x.get('file','')) not in files:errors.append('asset '+id)
   if not 0<x.get('duration',0)<=d['duration']+.08:errors.append('duration '+id)
  for id in lines.keys()-dialogue.keys():errors.append('ghost '+id)
- if not checkpoint:check(not errors,'Voice integrity failures: '+', '.join(errors[:20]));check(not re.search(r'(?i)\b(?:src|href)\s*=\s*["\']https?://',files['web/index.html'].decode()),'external HTML dependency')
+ ogg=[n for n in files if n.startswith('web/audio/') and n.lower().endswith('.ogg')];
+ if not checkpoint:
+  check(not errors,'Voice integrity failures: '+', '.join(errors[:20]));check(all(files[n].startswith(b'OggS') for n in ogg),'invalid Ogg header');check(len({x.get('file') for x in lines.values()})==len(lines),'voice clips share unexpected file');
+  if expected_duration>=900:check(len(ogg)>=184,'long-form audio asset coverage incomplete');
+  check(not re.search(r'(?i)\b(?:src|href)\s*=\s*["\']https?://',files['web/index.html'].decode()),'external HTML dependency')
  if checkpoint:files['QA_CHECKPOINT_NOT_RELEASE.txt']=b'Internal recovery checkpoint, not a final user release. Some lanes/assets may be incomplete.\n'
  check(len({n.casefold() for n in files})==len(files),'Windows case-insensitive path collision');check(all(safe(n) for n in files),'invalid Windows archive path')
  files['MANIFEST.sha256']=''.join(f'{digest(data)}  {name}\n' for name,data in sorted(files.items())).encode()
- return files,{'story_version':str(story.get('storyVersion','recovery')),'story_sha256':story_sha,'duration_seconds':duration,'roles':[roles['A']['name'],roles['B']['name']],'timed_choices':len(choices),'scenes':len(story['scenes']),'authored_beats':len(beats),'category_seconds':split,'cameo_cues':len(cameos),'dialogue_lines':len(dialogue),'voice_entries':len(lines),'voice_errors':errors}
+ return files,{'story_version':str(story.get('storyVersion','recovery')),'story_sha256':story_sha,'duration_seconds':duration,'roles':[roles['A']['name'],roles['B']['name']],'timed_choices':len(choices),'scenes':len(story['scenes']),'authored_beats':len(beats),'category_seconds':split,'cameo_cues':len(cameos),'dialogue_lines':len(dialogue),'voice_entries':len(lines),'ogg_assets':len(ogg),'voice_errors':errors}
 
 def write_zip(path,files):
  path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.zip.tmp')
@@ -107,5 +111,5 @@ def extracted_smoke(path):
   return qa
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--output',type=Path,required=True);ap.add_argument('--checkpoint',action='store_true');ap.add_argument('--duration',type=int,default=900);ap.add_argument('--cameos',type=int,default=8);ap.add_argument('--lines',type=int,default=107);ap.add_argument('--story-sha');args=ap.parse_args();files,meta=collect(args.checkpoint,args.duration,args.cameos,args.lines,args.story_sha);write_zip(args.output,files);qa={} if args.checkpoint else extracted_smoke(args.output);print(json.dumps({'file':str(args.output),'bytes':args.output.stat().st_size,'sha256':digest(args.output.read_bytes()),'entries':len(files),'checkpoint_not_release':args.checkpoint,'zip_crc_and_file_digests':True,'runtime_sha256':SHA,**meta,**qa},ensure_ascii=False,indent=2));return 0
+ ap=argparse.ArgumentParser();ap.add_argument('--output',type=Path,required=True);ap.add_argument('--checkpoint',action='store_true');ap.add_argument('--duration',type=int,default=990);ap.add_argument('--cameos',type=int,default=8);ap.add_argument('--lines',type=int,default=116);ap.add_argument('--story-sha');args=ap.parse_args();files,meta=collect(args.checkpoint,args.duration,args.cameos,args.lines,args.story_sha);write_zip(args.output,files);qa={} if args.checkpoint else extracted_smoke(args.output);print(json.dumps({'file':str(args.output),'bytes':args.output.stat().st_size,'sha256':digest(args.output.read_bytes()),'entries':len(files),'checkpoint_not_release':args.checkpoint,'zip_crc_and_file_digests':True,'runtime_sha256':SHA,**meta,**qa},ensure_ascii=False,indent=2));return 0
 if __name__=='__main__':raise SystemExit(main())

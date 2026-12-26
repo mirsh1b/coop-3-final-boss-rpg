@@ -18,7 +18,7 @@ def num(x):return isinstance(x,(int,float)) and not isinstance(x,bool) and math.
 
 class Story:
  def __init__(self,data):
-  require(isinstance(data,dict),'story object required');self.data=data;self.duration=data.get('duration');require(self.duration in (600,720,780,900) and isinstance(self.duration,int),'invalid duration')
+  require(isinstance(data,dict),'story object required');self.data=data;self.duration=data.get('duration');require(self.duration in (600,720,780,900,990) and isinstance(self.duration,int),'invalid duration')
   roles=data.get('roles',[]);require(len(roles)==2 and {r.get('id') for r in roles}==set(ROLES),'two roles A/B required');self.names={r['id']:r['name'] for r in roles}
   scenes=data.get('scenes',[]);require(len(scenes)==6,'six scenes required');self.choices=[];self.by_id={};self.option_ids={};self.branches={};self.effects={};self.cues={};elapsed=0
   for scene,location in zip(scenes,('dock','street','warehouse','road','terminal','roof')):
@@ -259,7 +259,7 @@ def main(argv=None):
  except OSError as e:print(f'Порт {args.port} недоступен: {e}. START.bat --port 8767',file=sys.stderr);return 3
  port=host.server_port;url=f'http://127.0.0.1:{port}/';print(f'ГОТЭМ — ведущий. Откройте {url}',flush=True)
  for ip in local_ipv4():print(f'Адрес для JOIN.bat второго игрока: {ip}:{port}',flush=True)
- print(f'Версия {build["buildId"][:12]} · {story.duration//60} мин · {len(story.choices)} решений. Гость запускает локальный JOIN из того же ZIP; только JSON по Radmin. Не закрывать окно.',flush=True)
+ print(f'Версия {build["buildId"][:12]} · {story.duration//60}:{story.duration%60:02d} · {len(story.choices)} решений. Гость запускает локальный JOIN из того же ZIP; только JSON по Radmin. Не закрывать окно.',flush=True)
  if args.open_browser:
   import webbrowser;threading.Timer(.25,lambda:webbrowser.open(url)).start()
  try:host.serve_forever(poll_interval=.2)

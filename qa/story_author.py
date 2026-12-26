@@ -220,7 +220,7 @@ EXTRA_CAMEOS=(
  (4,"ambient1","guest-streamer-parody","Папич — пародия на стримера","Original nonviolent parody","streamer-parody","вымышленный взрослый геймер в наушниках; без портретного сходства с реальным человеком или имитации голоса","b61",599.4," В кадре на мгновение появляется комический взрослый стример в наушниках; он недоумённо смотрит на билетный автомат и не участвует в конфликте."),
  (5,"ambient1","guest-spider-man","Человек-паук","Marvel","spider-man","оригинальная стилизованная красно-синяя маска и костюм","b66",756.2,""),
 )
-def build():
+def _build_900():
  story=_build_780();story['duration']=900;story['storyVersion']='2.5';roof=story['scenes'][5];roof['end']=900
  for b in roof['beats'][5:]:_shift_after(b,741,120)
  _shift_after(roof['dialogue'],741,120);_shift_after(roof['choices'],741,120)
@@ -237,6 +237,45 @@ def build():
   else:sc['cast'][slot].update(id=ident,description=name,cameo=cameo)
   b=next(b for b in sc['beats'] if b['id']==bid);b['cameo']=dict(actor=slot,style=style,revealAt=reveal)
   if append:b['visual']+=append;b['action']+=append
+ return story
+
+# Additional 90-second active first-person cinematic mission. All prior scenes
+# and named appearances retain timing; the existing final roof tail shifts only.
+POV_INSERT=(
+ (75,861,871,"pursuit","both",.92,"Из глаз каждого героя виден закрытый участок крыши. Герои быстро движутся вдоль вентиляционных стоек к последнему проходу; партнёр остаётся виден в кадре."),
+ (76,871,886,"clash","both",.96,"Постановочная схватка от первого лица: оставшийся Зелёный Гоблин преграждает путь. В кадре собственные руки героя, реакция противника и движения напарника. Новых смертей нет."),
+ (77,886,895,"escape","A",.89,"Герои продолжают по мокрой платформе, камера от первого лица сопровождает движение мимо препятствий; Робин удерживает футляр."),
+ (78,895,910,"clash","both",.97,"Оставшийся вымышленный противник снова бросается к героям. Два самостоятельных ракурса от первого лица показывают постановочную схватку и взаимную поддержку; никто вновь не погибает."),
+ (79,910,920,"escape","B",.91,"Робин и Бэтмен обходят перекошенную декорационную стойку, в каждом собственном ракурсе виден идущий рядом партнёр и свет сигнала впереди."),
+ (80,920,929,"cover","both",.88,"В ливне на мгновение вспыхивает театральный свет. Герои продолжают движение рядом с вентиляционными коробами; в собственных кадрах видно плечо и руку напарника."),
+ (81,929,935,"rescue","A",.87,"Один из героев оступается на мокром настиле. Другой протягивает руку, помогает восстановить равновесие; оба продолжают путь в постановочном движении от первого лица."),
+ (82,935,945,"pursuit","both",.92,"Обходя затихшего противника и мокрые световые панели, герои движутся вместе в своих ракурсах от первого лица; футляр остаётся целым."),
+ (83,945,951,"escape","both",.87,"Последние шаги к световому аппарату. Перспектива от первого лица показывает напарника и реальный сигнальный пост; после активного эпизода монтаж возвращается к прежней финальной сцене."),
+)
+POV_DIALOG=(
+ (28,863,4,"A","Там закрытый переход. За мной."),
+ (29,875,4,"B","Он снова здесь."),
+ (30,889,4,"A","Держи футляр. Я рядом."),
+ (31,899,4,"B","Не отстаю."),
+ (32,912,4,"A","Проход справа открыт."),
+ (33,922,3,"B","Сигнал близко."),
+ (34,930,4,"A","Поднимайся. Не отпускай."),
+ (35,938,4,"B","Я уже на ногах."),
+ (36,947,3,"A","Теперь к свету."),
+)
+def build():
+ story=_build_900();story['duration']=990;story['storyVersion']='2.6';roof=story['scenes'][5];roof['end']=990
+ tail=next(i for i,b in enumerate(roof['beats']) if b['id']=='b46')
+ for b in roof['beats'][tail:]:_shift_after(b,861,90)
+ _shift_after(roof['dialogue'],861,90);_shift_after(roof['choices'],861,90);_shift_after(story['endings'],0,90)
+ extra=[dict(id=f'b{n}',at=at,end=end,type=typ,focus=focus,category='action',intensity=intens,visual=visual,action=visual,shotPlan=['wide','track','shoulder'],cameraMode='firstPerson',cameraOwner='viewer') for n,at,end,typ,focus,intens,visual in POV_INSERT]
+ roof['beats'][tail:tail]=extra
+ roof['dialogue'].extend(dict(id=f'd06_{n}',at=at,duration=dur,speaker=sp,text=text) for n,at,dur,sp,text in POV_DIALOG);roof['dialogue'].sort(key=lambda d:d['at'])
+ road=story['scenes'][3]
+ windows={'b25':(303,306),'b50':(365,369),'b54':(418,422)}
+ for b in road['beats']:
+  if b['id'] in windows:
+   a,z=windows[b['id']];b['povWindows']=[dict(at=a,end=z,cameraMode='firstPerson',cameraOwner='viewer')]
  return story
 
 if __name__=='__main__':
