@@ -805,6 +805,25 @@ function headOverlay(T,pos,norm,uv,index,field,lift){
  const N=geo.attributes.normal;for(let i=0;i<N.count;i++){let x=.58*n[i*3]+.42*N.getX(i),y=.58*n[i*3+1]+.42*N.getY(i),z=.58*n[i*3+2]+.42*N.getZ(i),L=Math.hypot(x,y,z)||1;N.setXYZ(i,x/L,y/L,z/L)}
  return geo;
 }
+// A broken, directional fibre pattern is specific to the hair shell;
+// do not apply it to brows, face colour maps, caps or other costumes.
+const fibreCache=new WeakMap();
+function hairFibreFinish(T,base,tone){
+ const old=fibreCache.get(base);if(old)return old;
+ const S=256,pixels=new Uint8Array(S*S*4),R=rng(913562),strands=Array.from({length:S},()=>R()*2-1);
+ const palette={hair:[48,38,32],hairGrey:[116,109,99],jokerHair:[72,124,58]}[tone];
+ const noise=(p,period=S)=>{let i=Math.floor(p),v=p-i;v*=v*(3-2*v);return strands[(i%period+period)%period]*(1-v)+strands[((i+1)%period+period)%period]*v};
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+  const u=x*TAU/S,v=y*TAU/S,i=(y*S+x)*4;
+  const px=x+2.6*Math.sin(v+2*u)+1.4*Math.sin(2*v-u)+.7*Math.sin(3*u+3*v);
+  const fibre=noise(px),bundle=noise(px*.125+3*Math.sin(v),S/8),light=.5+.5*Math.cos(v+2*u+.6*Math.sin(u));
+  const k=1+.18*fibre*(.6+.4*light)+.062*bundle+.019*(R()-.5);
+  for(let c=0;c<3;c++)pixels[i+c]=palette[c]*k;pixels[i+3]=255;
+ }
+ const tex=new T.DataTexture(pixels,S,S);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
+ tex.repeat.set(3,3);tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.anisotropy=4;tex.needsUpdate=true;tex.userData.sharedCache=true;
+ const mat=base.clone();mat.map=tex;mat.roughness=.68;mat.userData.sharedCache=true;fibreCache.set(base,mat);return mat;
+}
 function detailedHead(T,p,id,o,m){let bat=id==='A',robin=id==='B',joker=id.includes('joker'),two=id.includes('twoface')||id.includes('two-face'),goblin=id.includes('goblin'),giant=id.includes('green-giant'),stream=id.includes('streamer-parody'),superman=id==='guest-superman-visual',enemy=/^(enemy|extra)/.test(id),seed=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,1),generic=!(bat||robin||joker||two||goblin||giant||stream||superman||id==='villain-penguin'),hairStyle=seed%6,olderFace=seed%7===0,skin=bat?'faceBatman':robin?'faceRobin':joker?'faceTheatre':goblin?'goblinMask':giant?'faceGiant':generic?['faceA','faceB','faceDeep','faceA'][seed%4]:'faceA';
 if(!HEAD){o(p,'smooth',bat?'cowl':goblin?'goblinMask':joker?'jokerPale':'skinB',0,.138,-.008,.183,.249,.182);if(bat)o(p,'smooth','skinA',0,.058,.048,.136,.092,.102);for(let s of [-1,1]){o(p,'smooth',bat||robin?'black':'skinA',s*.038,.153,.083,.047,.025,.022);o(p,'smooth','eyeDim',s*.038,.153,.097,.026,.008,.01);o(p,'sphere','iris',s*.038,.153,.103,.009,.009,.004)}if(bat){for(let s of [-1,1])o(p,ears(T,s),'cowl')}else{o(p,'smooth',joker?'jokerHair':'hair',0,.239,-.018,.182,.087,.17)}return{eyeAnchors:[[-.038,.153,.105],[.038,.153,.105]],setMouth:()=>{}}}
 let pos=[],morph=[],base=HEAD.position,uv=HEAD.uv,norm=HEAD.normal,raw=HEAD.index,faces=[m[skin],m.hair,m.hairGrey,m.jokerHair,m.faceTint,m.jokerLip,m.goblinMask,m.black,m.cowl,m.navy,m.grey],groups=faces.map(()=>[]);const deform=(x,y,z)=>{let jaw=Math.exp(-Math.pow((y-.070)/.065,2));if(bat){x*=1.04+.115*jaw;z+=.006*jaw*(z>.025?1:0)}else if(robin){x*=.985-.035*jaw;y+=.0025*Math.tanh(x*18)*jaw}else if(joker){x*=.96-.10*jaw;y+=.003*Math.min(1,Math.abs(x)/.04)*Math.exp(-Math.pow((y-.092)/.018,2))}else if(two)x*=1.035+.035*jaw;else if(giant){x*=1.15+.18*jaw;let brow=Math.exp(-(((y-.175)/.020)**2))*clamp((z-.018)/.06,0,1)*clamp(Math.abs(x)/.07,.2,1);z+=.006*jaw*(z>.02?1:0)+.011*brow;y-=.004*brow;}
@@ -839,8 +858,9 @@ o(p,'smooth',goblin?'black':'iris',x,y,z+.0141,.0100,.0100,.0024);o(p,'sphere','
        fore=Math.max(0,Math.cos(a+.50)),lock=.5+.5*Math.cos(14*flow);
    return .0008+ramp*(.0028+.0031*crow+.0020*lock*lock+.0045*fore*crow*crow);
  });
- if(two){let hm=new T.Mesh(hairGeo,m.hair);groupSkinMaterial(hm,[m.hair,m.hairGrey],x=>x>0?1:0);hm.castShadow=hm.receiveShadow=true;p.add(hm)}
- else o(p,hairGeo,joker?'jokerHair':generic&&olderFace?'hairGrey':'hair');
+ const hairTone=joker?'jokerHair':generic&&olderFace?'hairGrey':'hair',finish=k=>hairFibreFinish(T,m[k],k);
+ if(two){let hm=new T.Mesh(hairGeo,finish('hair'));groupSkinMaterial(hm,[finish('hair'),finish('hairGrey')],x=>x>0?1:0);hm.castShadow=hm.receiveShadow=true;p.add(hm)}
+ else o(p,hairGeo,finish(hairTone));
 }}else for(let s of [-1,1]){let geo=loft(T,[[.149,.025,.026,.007,s*.073],[.195,.021,.022,0,s*.113],[.236,.003,.004,-.013,s*.16]],12);o(p,geo,'goblinMask')}
 let faceCover=null;if(hasMask){
  const cover=headOverlay(T,pos,restNormals,uv,raw,maskDistance,(x,y,z,d)=>.0019+.0017*smooth01(d/.008));
