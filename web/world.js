@@ -214,7 +214,40 @@ function roofArchitecture(b) {
   b.box('stoneDark',x,y+.75,at(.12),4.90,.17,.30);
  }
 }
+// Gatehouse canopies and the overhead service walk are part of the existing
+// masonry portals. Reuse opaque box batches; no lights or textures are added.
+function dockGatework(b){
+ for(const end of [-1,1]){
+  const gateZ=end*31, inward=-end;
+  for(const x of [-10.2,10.2]){
+   const face=end*28.5, nose=face+inward*1.40;
+   b.box('darkmetal',x,6.35,face+inward*.69,5.75,.15,1.52);
+   b.box('rust',x,6.29,nose,5.79,.21,.11);
+   for(const dx of [-2.46,0,2.46]){
+    b.box('steel',x+dx,6.46,face+inward*.69,.09,.08,1.53);
+    b.box('darkmetal',x+dx,5.89,face+inward*.09,.20,.83,.15);
+    b.beam('steel',[x+dx,5.55,face+inward*.14],[x+dx,6.23,nose-inward*.12],.11);
+   }
+   for(const dx of [-1.22,1.22]){
+    b.box('darkmetal',x+dx,6.23,face+inward*.77,.79,.13,.28);
+    b.box('warm',x+dx,6.15,face+inward*.77,.65,.036,.19);
+   }
+  }
+  // The port sign stays forward of the nearest rail on both approaches.
+  for(const flank of [-1,1]){
+   const z=gateZ+flank*.46;
+   b.box('steel',0,8.48,z,14.2,.068,.068);
+   b.box('darkmetal',0,7.99,z,14.2,.049,.049);
+   for(let j=-3;j<=3;j++) b.box('steel',j*2.28,8.03,z,.063,.95,.063);
+  }
+  for(const x of [-6.6,6.6]){
+   b.box('darkmetal',x,7.27,gateZ,.66,.20,1.36);
+   b.beam('rust',[x+Math.sign(x)*.68,6.65,gateZ],[x,7.25,gateZ],.18);
+  }
+ }
+}
 function streetsideRichness(b,id){
+ if(id==='dock') dockGatework(b);
  if(id==='roof') roofArchitecture(b);
  if(id==='dock'){
   for(let s of [-1,1])for(let z of [-26,26]){b.cyl('darkmetal',s*8.25,.38,z,.58,.76,.58);b.cyl('steel',s*8.25,.77,z,.72,.10,.72);for(let q of [-1,1])b.box('yellow',s*8.25+q*.17,.40,z+.26,.12,.33,.041);b.box('steel',s*8.25,.11,z,.82,.22,.82);}
