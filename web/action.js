@@ -137,6 +137,54 @@ function drapeFlag(geo,rest,t){
  }
  a.needsUpdate=true;geo.computeVertexNormals();
 }
+// A depth-tested local weather field, sampled from story time. Keeping the
+// columns world-locked prevents the rain from following a runner or vehicle.
+function rainyExterior(T,parent,world,location,g,m){
+ if(!['dock','street','road','roof'].includes(location))return null;
+ const n=180,frac=x=>x-Math.floor(x),wrapCell=(x,c,w)=>x-w*Math.floor((x-c)/w+.5);
+ const geo=g(new T.BufferGeometry()),xyz=new Float32Array(n*6),rgb=new Float32Array(n*6);
+ const drops=Array.from({length:n},(_,i)=>{
+   const size=frac((i+.5)*.381966),shade=.32+.63*size;
+   for(let end=0;end<2;end++){const j=i*6+end*3,v=shade*(end?1:.24);rgb[j]=v*.72;rgb[j+1]=v*.85;rgb[j+2]=v;}
+   return {x:frac(i*.618034),z:frac(i*.754878),phase:frac(i*.39123),rate:.78+.60*size,len:.085+.21*size};
+ });
+ const xyzAttr=new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage);
+ geo.setAttribute('position',xyzAttr);geo.setAttribute('color',new T.BufferAttribute(rgb,3));
+ const field=new T.LineSegments(geo,m(new T.LineBasicMaterial({color:0xb6ccd4,vertexColors:true,transparent:true,opacity:.27,depthWrite:false,blending:T.AdditiveBlending})));
+ field.name='Rain streaks in world space';field.frustumCulled=false;parent.add(field);
+ // Use only authored horizontal water patches, not a fictional ground plane:
+ // no ripple appears above a stair, on dry walls, or inside a vehicle.
+ const wet=(world?.children||world?.group?.children||[]).filter(o=>o.isMesh&&o.geometry?.type==='ShapeGeometry'&&o.material?.transparent&&Math.abs(o.rotation.x+Math.PI/2)<.01&&o.position.y>=0&&o.position.y<.05);
+ const hits=wet.map((o,i)=>({p:o.getWorldPosition(new T.Vector3()),phase:frac(i*.754878),rate:.43+.25*frac(i*.618034)}));
+ let rims=null,stamp=new T.Object3D(),tint=new T.Color();
+ if(hits.length){
+   const rim=g(new T.RingGeometry(.88,1,18));rim.rotateX(-Math.PI/2);
+   rims=new T.InstancedMesh(rim,m(new T.MeshBasicMaterial({color:0x9dbdc4,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false})),hits.length*2);
+   rims.name='Rain rings on authored puddles';rims.frustumCulled=false;rims.renderOrder=2;
+   rims.instanceMatrix.setUsage(T.DynamicDrawUsage);parent.add(rims);
+ }
+ const w=30,d=38,h=9;
+ return {sample(t,cx,cz){
+   const gust=.13*Math.sin(t*.58)+.08*Math.sin(t*.91+.7);
+   for(let i=0;i<n;i++){
+     const a=drops[i],q=t*a.rate+a.phase,cycle=Math.floor(q),fall=q-cycle,tilt=.10+gust*.23;
+     const x=wrapCell(w*frac(a.x+cycle*.377)+fall*h*tilt,cx,w),z=wrapCell(d*frac(a.z+cycle*.263)+fall*.40,cz,d),y=(1-fall)*h,j=i*6;
+     xyz[j]=x-a.len*tilt;xyz[j+1]=y+a.len;xyz[j+2]=z-a.len*.044;xyz[j+3]=x;xyz[j+4]=y;xyz[j+5]=z;
+   }
+   xyzAttr.needsUpdate=true;
+   if(!rims)return;
+   for(let i=0;i<hits.length;i++){
+     const a=hits[i],q=t*a.rate+a.phase,cycle=Math.floor(q),u=q-cycle;
+     const x=a.p.x+.075*Math.sin(cycle*1.94+i*4.13),z=a.p.z+.052*Math.cos(cycle*2.83+i*1.61);
+     for(let k=0;k<2;k++){
+       const age=C((u-k*.105)*1.48,0,1),rad=.012+.112*age,light=S(age/.10)*(1-S((age-.19)/.81))*(k?.49:1);
+       stamp.position.set(x,a.p.y+.004+k*.0006,z);stamp.scale.set(rad,1,rad);stamp.updateMatrix();
+       const j=i*2+k;rims.setMatrixAt(j,stamp.matrix);tint.setRGB(light,light,light);rims.setColorAt(j,tint);
+     }
+   }
+   rims.instanceMatrix.needsUpdate=true;rims.instanceColor.needsUpdate=true;
+ },dispose(){rims?.dispose();}};
+}
 export function createAction(T,scene,actors,world,location){
  const rigs=actors instanceof Map?Object.fromEntries(actors):actors||{},ids=ALL.filter(id=>rigs[id]?.root),base={},V=()=>new T.Vector3();
  for(let id of ids){let r=rigs[id];base[id]={q:Object.fromEntries(joints.filter(k=>r[k]?.quaternion).map(k=>[k,r[k].quaternion.clone()])),y:r.root.position.y,sole:soleY(T,r),footSamples:footSamples(T,r),actualSole:actualFootY(T,r)}}
@@ -165,7 +213,7 @@ export function createAction(T,scene,actors,world,location){
  const impacts=Array.from({length:7},()=>{let p=node('Cinematic impact'),bits=Array.from({length:12},(_,i)=>mesh(sphere,fx(i%3===0?0x7d2026:0xe6a66b,.85,i%3!==0),p));return{p,bits}});
  const marks={};for(const id of ids){let r=rigs[id],parent=r.torso||r.root;marks[id]=[];if(id.startsWith('ambient'))continue;for(let j=0;j<3;j++){let points=[];for(let k=0;k<11;k++){let a=k*TAU/11,len=.037*(.67+.33*Math.sin(j+k*4.3));points.push(new T.Vector2(Math.cos(a)*len,Math.sin(a)*len*.65));}const shape=new T.Shape(points),o=mesh(g(new T.ShapeGeometry(shape)),fx(0x592126,.84,false),parent);o.position.set((j-1)*.095,.24+j*.042,HERO.includes(id)?.185:.145);o.rotation.z=j*.71;o.visible=false;marks[id].push(o)}}
  const pools=Array.from({length:5},()=>{let q=node('Persistent stylized cloth/ground stain'),spots=Array.from({length:10},(_,i)=>{let p=mesh(g(new T.CircleGeometry(.052,10)),fx(i%2?0x641d24:0x70262d,.8,false),q);p.rotation.x=-Math.PI/2;return p});return{q,spots}});
- const rainN=180,rainData=new Float32Array(rainN*6),rainGeo=g(new T.BufferGeometry());rainGeo.setAttribute('position',new T.BufferAttribute(rainData,3));const rain=new T.LineSegments(rainGeo,m(new T.LineBasicMaterial({color:0x88afba,transparent:true,opacity:.15,depthWrite:false})));rain.frustumCulled=false;rain.name='Rain streaks in world space';group.add(rain);
+ const weather=rainyExterior(T,group,world,location,g,m);
  const spray=Array.from({length:32},()=>mesh(sphere,fx(0x7497a0,.15,false)));
  const W=world?.userData||world?.group?.userData||{},visualGuest=W.visualCameoRig,record={van:W.vehicle||world?.vehicle,batmobile:W.batmobile||world?.batmobile,batScooter:W.batScooter||world?.batScooter,batGyro:W.batGyro||world?.batGyro};const chase=W.chaseVehicle||world?.chaseVehicle,pass=W.passVehicle||world?.passVehicle;
  let cracks=null;if(location==='road'&&record.van?.root){let vertices=[];for(let i=0;i<9;i++){let a=i*TAU/9,r=.16+.18*((i*7)%5)/5,x=.20+Math.cos(a)*r,y=1.64+Math.sin(a)*r*.72;vertices.push(.20,1.64,1.36,x,y,1.36+.19*(y-1.64));for(let j of [-1,1])vertices.push(x,y,1.36+.19*(y-1.64),x+Math.cos(a+j*.55)*.11,y+Math.sin(a+j*.55)*.10,1.36+.19*(y-1.64));}let cg=g(new T.BufferGeometry());cg.setAttribute('position',new T.Float32BufferAttribute(vertices,3));cracks=new T.LineSegments(cg,m(new T.LineBasicMaterial({color:0xbac7c8,transparent:true,opacity:.39,depthWrite:false})));cracks.name='Fictional fractured glazing';record.van.root.add(cracks);cracks.visible=false;}
@@ -500,7 +548,7 @@ export function createAction(T,scene,actors,world,location){
   for(let e of events){let age=time-e.time;if(age<0)break;if(e.kind==='burst'&&age<.16&&rigs[e.actor]?.root.visible&&fi<flashes.length){if(visualGuest&&e.beatId==='b60'&&e.actor==='enemy3'){fi++;continue;}let f=flashes[fi++],r=rigs[e.actor],q=point(T,r,r.prop?'prop':'handR',[0,0,.20]),u=1-age/.16;f.p.position.copy(q);f.p.visible=true;f.core.scale.set(.075+.09*u,.075+.10*u,.18+.18*u);f.core.material.opacity=u;f.halo.scale.setScalar(.18+.09*u);f.halo.material.opacity=.35*u;f.light.intensity=6*u;if(e.target&&rigs[e.target]?.root.visible&&age<.09&&fi<=flareLines.length){let line=flareLines[fi-1],dest=point(T,rigs[e.target],'torso',[0,.28,.16]),a=q.clone().lerp(dest,.06),b=q.clone().lerp(dest,.82);line.pts.set([...a.toArray(),...b.toArray()]);line.o.geometry.attributes.position.needsUpdate=true;line.o.visible=true;line.o.material.opacity=.32*(1-age/.09);}}
    if(['impact','thud','pass'].includes(e.kind)&&age<.55&&rigs[e.target]?.root.visible&&ii<impacts.length){let f=impacts[ii++],q=point(T,rigs[e.target],'torso',[0,.28,.16]),u=1-age/.55;f.p.position.copy(q);f.p.visible=true;for(let j=0;j<f.bits.length;j++){let o=f.bits[j],a=j*2.39+e.time*.039,r=.04+age*(.48+j%4*.11);o.position.set(Math.cos(a)*r,Math.sin(a)*r-age*age*.52,.04+j*.012);let mark=e.mark&&!(visualGuest&&e.beatId==='b60'&&e.target==='enemy3');o.scale.setScalar((mark&&j%3===0?.025:.018+j%3*.008)*u);o.material.opacity=u*.75;o.material.color.setHex(mark&&j%3===0?0x85232a:0xcfa88a)}}}
   for(let f of Object.values(dead)){if(f.blood===false||di>=pools.length||time<f.at+.26||!rigs[f.target])continue;let o=pools[di++],q=point(T,rigs[f.target],'torso'),a=fatalAnchor(f,bs),u=S((time-f.at-.26)/1.2);o.q.visible=true;o.q.position.set(q.x,(a.y||0)+.018,q.z);for(let j=0;j<o.spots.length;j++){let x=o.spots[j],z=j*2.39+f.at*.08,r=j===0?0:(.08+j*.018)*u;x.position.set(Math.cos(z)*r,.002+j*.0006,Math.sin(z)*r);x.scale.setScalar((j===0?3.5:.48+j%3*.23)*u);x.material.opacity=.88*u}}
-  rain.visible=['dock','street','road','roof'].includes(location);if(rain.visible){let center=vehicleHint?.position||[(pos.A.x+pos.B.x)/2,0,(pos.A.z+pos.B.z)/2];for(let i=0;i<rainN;i++){let x=((i*.618033988)%1-.5)*24+center[0],z=((i*.754877666)%1-.5)*31+center[2],y=8-((time*8.6+i*.393)%8),j=i*6;rainData[j]=x;rainData[j+1]=y;rainData[j+2]=z;rainData[j+3]=x+.055;rainData[j+4]=y-.22;rainData[j+5]=z+.04;}rainGeo.attributes.position.needsUpdate=true}
+  if(weather){const c=vehicleHint?.position;weather.sample(time,c?.[0]??(pos.A.x+pos.B.x)*.5,c?.[2]??(pos.A.z+pos.B.z)*.5);}
   if(vehicleHint&&location==='road'&&b.vehicle?.phase==='drive'){let mobile=vehicleHint.kind==='micro';for(let i=0;i<spray.length;i++){let id=mobile&&i>=spray.length/2?'B':'A',r=pos[id].record?.root,o=spray[i];if(!r)continue;let u=(time*2.9+i*.347)%1,s=i%2?1:-1,q=new T.Vector3(s*((mobile?.30:.94)+u*(mobile?.42:.72)),.025+Math.sin(u*Math.PI)*(mobile?.065:.12),-(mobile?.45:1.9)-u*(mobile?.85:1.65));r.localToWorld(q);o.position.copy(q);o.rotation.copy(r.rotation);o.visible=true;o.scale.set(.008+.010*(1-u),.005+.006*(1-u),.035+.055*(1-u));o.material.opacity=.13*(1-u)}}
   const lead=HERO.includes(focus)?focus:HERO.includes(role)?role:'A',q=pos[lead],center=focus==='both'?[(pos.A.x+pos.B.x)*.5,1.20,(pos.A.z+pos.B.z)*.5]:[q.x,1.22,q.z];let encounter=[...action,...burstAction].sort((a,b)=>(Math.abs(time-a.time)+(a.actor===role||a.target===role?0:.18))-(Math.abs(time-b.time)+(b.actor===role||b.target===role?0:.18)))[0],recent=fatal.filter(f=>time>=f.at-.1&&time<f.at+3.1).at(-1),cameoHint=cameo&&time>=cameo.revealAt&&time<cameo.revealAt+(cameo.style==='spider-man'&&dialogue?.speaker===cameo.actor?5:3.2)&&pos[cameo.actor]?{actor:cameo.actor,position:[pos[cameo.actor].x,cameo.style==='green-giant'?1.9:cameo.style==='madagascar-penguin'?.57:1.3,pos[cameo.actor].z],style:cameo.style}:null;
   let actionPoint=encounter&&pos[encounter.actor]&&pos[encounter.target]?[(pos[encounter.actor].x+pos[encounter.target].x)/2,1.19,(pos[encounter.actor].z+pos[encounter.target].z)/2]:center.slice();if(recent&&rigs[recent.target]){let p=rigs[recent.target].root.position;actionPoint=[p.x,Math.max(.35,p.y+.7),p.z]}if(cameoHint)actionPoint=cameoHint.position.slice();
@@ -514,6 +562,6 @@ export function createAction(T,scene,actors,world,location){
   last={focus:center,actionPoint,type:k,beatId:bid||'none',intensity:C(b.intensity??.4,0,1),location,...(recent?{casualty:{target:recent.target,age:time-recent.at,position:actionPoint}}:{}),...(cameoHint?{cameo:cameoHint}:{}),...(encounter?{encounter:{actor:encounter.actor,target:encounter.target,age:time-encounter.time,style:encounter.style}}:{}),...(st.kind?{branchKind:st.kind}:{}),...(vehicleHint?{vehicle:vehicleHint}:{}),...(glideHint?{glide:glideHint}:{}),...(fp?{firstPerson:fp}:{}),...(final&&time>=finalStart?{ending:true}:{})};
   return{cameraHints:last,positions:Object.fromEntries(ids.map(id=>[id,rigs[id].root.position.toArray()])),effects:{flashes:fi,impacts:ii,casualties:Object.keys(dead).length,knocked:Object.keys(knocked).length},casualties:Object.values(dead).map(f=>({id:f.id,target:f.target,at:f.at})),activeBeat:bid||null};
  }
- function dispose(){if(disposed)return;disposed=true;for(let id of ids){performances[id].restore();for(const o of marks[id])o.parent?.remove(o);reset(rigs[id],base[id]);if(rigs[id].setMouth)rigs[id].setMouth(0)}if(cracks?.parent)cracks.parent.remove(cracks);group.parent?.remove(group);for(const g of geos)g.dispose();for(const m of mats)m.dispose();for(let [o,v] of propInitial){o.position.copy(v.position);o.quaternion.copy(v.quaternion);o.visible=v.visible;}for(let [o,v] of initial){o.position.copy(v.pos);o.quaternion.copy(v.q);o.visible=v.vis}for(let [w,q] of wheels)w.quaternion.copy(q);for(let [w,q] of steerings)w.quaternion.copy(q)}
+ function dispose(){if(disposed)return;disposed=true;weather?.dispose();for(let id of ids){performances[id].restore();for(const o of marks[id])o.parent?.remove(o);reset(rigs[id],base[id]);if(rigs[id].setMouth)rigs[id].setMouth(0)}if(cracks?.parent)cracks.parent.remove(cracks);group.parent?.remove(group);for(const g of geos)g.dispose();for(const m of mats)m.dispose();for(let [o,v] of propInitial){o.position.copy(v.position);o.quaternion.copy(v.quaternion);o.visible=v.visible;}for(let [o,v] of initial){o.position.copy(v.pos);o.quaternion.copy(v.q);o.visible=v.vis}for(let [w,q] of wheels)w.quaternion.copy(q);for(let [w,q] of steerings)w.quaternion.copy(q)}
  return{update,dispose,getCameraHint:()=>last};
 }
