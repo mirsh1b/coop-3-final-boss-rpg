@@ -747,8 +747,24 @@ function leg(s){let t=bone(T,pelvis,s*.103,.94,0),l=bone(T,t,0,-.43,0);if(hero){
 let a=arm(-1),b=arm(1),ll=leg(-1),rr=leg(1),prop=group(T,b.h,0,-.06,.025);prop.visible=false;if(enemy){o(prop,'box','darkmetal',0,.014,.12,.055,.048,.235);o(prop,'box','red',0,.015,.24,.046,.047,.017)}
 for(let[s,A,L]of[[-1,a,ll],[1,b,rr]]){const ar=[[-.607,.05,.047,2,1],[-.54,.052,.05,2,1],[-.46,.064,.065,2,1],[-.375,.067,.066,2,1],[-.337,.061,.061,2,.76,1],[-.31,.06,.06,2,.5,1],[-.28,.062,.062,2,.27,1],[-.22,.065,.066,1,1],[-.15,.078,.071,1,1],[-.08,.08,.076,1,1],[-.025,.078,.073,1,.79,0],[.023,.069,.061,1,.49,0],[.055,.039,.037,1,.14,0],[.065,.001,.001,0,1]].map(q=>[s*(.238-Math.max(0,q[0])*.68),1.362+q[0],0,q[1]*(generic?.95+(seed%6)*.021:1),q[2]*(generic?.95+(seed%4)*.03:1),q[3],q[4],q[5]||0]);tube(T,root,[torso,A.u,A.l],ar,m[two&&s>0?'cream':fabric]);const lr=[[-.844,.052,.05,2,1],[-.76,.054,.061,2,1],[-.66,.067,.078,2,1],[-.58,.075,.076,2,1],[-.47,.066,.064,2,.78,1],[-.43,.068,.067,2,.5,1],[-.395,.072,.073,2,.22,1],[-.32,.077,.082,1,1],[-.24,.089,.096,1,1],[-.15,.10,.105,1,1],[-.061,.103,.101,1,.79,0],[.001,.101,.094,1,.53,0],[.054,.078,.073,1,.22,0],[.076,.001,.001,0,1]].map(q=>[s*.103,.94+q[0],0,q[1]*(generic?.94+(seed%5)*.027:1),q[2]*(generic?.95+(seed%4)*.03:1),q[3],q[4],q[5]||0]);const limb=tube(T,root,[pelvis,L.t,L.l],lr,m[pants]);if(spider||superman)groupSkinMaterial(limb,superman?[m.superBlue,m.superRed]:[m.spiderBlue,m.spiderRed],(x,y,z)=>y<(superman?.36:.285)?1:0);}
 let capeRig=hero||superman?cape(T,torso,m,bat,superman):{};mergeRigid(T,root);return{root,torso,head,neckLink,upperArmL:a.u,lowerArmL:a.l,handL:a.h,upperArmR:b.u,lowerArmR:b.l,handR:b.h,thighL:ll.t,shinL:ll.l,thighR:rr.t,shinR:rr.l,prop,...capeRig,...face}}
+const giantSkinCache=new WeakMap();
+function giantSkinFinish(T,base){
+ let cached=giantSkinCache.get(base);if(cached)return cached;
+ // Fine pores and soft olive mottling instead of a regular woven grid.
+ const size=128,rgba=new Uint8Array(size*size*4),noise=rng(6138);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=x*TAU/size,v=y*TAU/size,i=4*(y*size+x);
+  const tone=2.2*Math.sin(u+2*v)+1.4*Math.cos(3*u-v)+.9*Math.sin(5*v-2*u)+(noise()-.5)*5;
+  rgba[i]=91+tone;rgba[i+1]=119+tone*.83;rgba[i+2]=73+tone*.8;rgba[i+3]=255;
+ }
+ const tex=new T.DataTexture(rgba,size,size);tex.colorSpace=T.SRGBColorSpace;
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;
+ tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;tex.userData.sharedCache=true;
+ const mat=base.clone();mat.map=tex;mat.color.setHex(0xffffff);mat.roughness=.74;mat.metalness=0;mat.userData.sharedCache=true;
+ giantSkinCache.set(base,mat);return mat;
+}
 function makeGreenGiant(T,id){
-  const{m,g}=materials(T),root=new T.Group();root.name='Original fictional adult green giant';root.scale.setScalar(1.51);root.userData={id,adult:true,kind:'cameo',height:2.63};
+  const{m:palette,g}=materials(T),m={...palette,giantSkin:giantSkinFinish(T,palette.giantSkin)},root=new T.Group();root.name='Original fictional adult green giant';root.scale.setScalar(1.51);root.userData={id,adult:true,kind:'cameo',height:2.63};
   function o(p,type,k,x=0,y=0,z=0,w=1,h=w,d=w,rx=0,ry=0,rz=0){let a=new T.Mesh(g[type]||type,m[k]||k);a.position.set(x,y,z);a.scale.set(w,h,d);a.rotation.set(rx,ry,rz);a.castShadow=a.receiveShadow=true;p.add(a);return a}
   const pelvis=bone(T,root),torso=bone(T,root,0,.94,0);
   // Preserve the eight authored cross-sections, sampling between them
@@ -758,11 +774,24 @@ function makeGreenGiant(T,id){
   for(let i=1;i<profile.length;i++){let a=profile[i-1],b=profile[i],steps=Math.ceil((b[0]-a[0])/.020);for(let n=1;n<=steps;n++)sections.push(a.map((v,k)=>v+(b[k]-v)*n/steps))}
   let giantTorso=loft(T,sections,48);
   const pp=giantTorso.attributes.position;for(let i=0;i<pp.count;i++){let x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i),front=clamp(z/.14,0,1),ax=Math.abs(x),pec=.065*Math.exp(-(((y-.332)/.060)**2)-(((ax-.135)/.103)**2)),abs=.024*Math.exp(-(((ax-.064)/.055)**2))*(Math.exp(-(((y-.10)/.036)**2))+Math.exp(-(((y-.16)/.031)**2))+Math.exp(-(((y-.221)/.030)**2))),sternum=.011*Math.exp(-((x/.028)**2))*Math.exp(-(((y-.245)/.14)**2)),serr=.008*Math.sin((y-.06)*46)*Math.exp(-(((ax-.145)/.038)**2))*Math.exp(-(((y-.215)/.10)**2));pp.setZ(i,z+front*(pec+abs+serr-sternum))}giantTorso.computeVertexNormals();smoothRingSeam(giantTorso,48);o(torso,giantTorso,'giantSkin');
-  o(torso,'smooth','giantPants',0,-.045,0,.452,.172,.31);
+  // A shaped waistband extends between the legs without the floating
+  // sphere previously visible below the abdomen in a low-angle shot.
+  o(torso,loft(T,[[-.148,.090,.079],[-.112,.156,.121],[-.072,.207,.147],[-.032,.237,.163],[.006,.225,.154],[.019,.211,.144]],40),'giantPants');
+  o(torso,loft(T,[[-.015,.232,.158],[-.011,.233,.159],[.004,.230,.158],[.012,.219,.151]],40),'giantPants');
   const head=bone(T,torso,0,.52,0),face=detailedHead(T,head,id,o,m);
   const neckLink=tube(T,root,[torso,head],[[0,1.355,0,.151,.113,0,1,1],[0,1.40,-.008,.124,.091,0,.95,1],[0,1.435,-.015,.101,.082,0,.76,1],[0,1.46,-.022,.088,.069,1,.65,0],[0,1.48,-.027,.09,.061,1,.88,0],[0,1.501,-.028,.069,.055,1,1,0]],m.giantSkin);
   function arm(s){let u=bone(T,torso,s*.307,.442,0),l=bone(T,u,0,-.31,0),h=group(T,l,0,-.296,0);
-    const ar=[[-.606,.061,.049,2,1],[-.52,.066,.059,2,1],[-.455,.087,.084,2,1],[-.375,.097,.094,2,1],[-.337,.081,.079,2,.75,1],[-.31,.076,.078,2,.52,1],[-.28,.085,.085,2,.25,1],[-.23,.097,.102,1,1],[-.16,.118,.117,1,1],[-.085,.13,.13,1,1],[-.025,.138,.132,1,.74,0],[.045,.131,.115,1,.48,0],[.085,.107,.088,1,.14,0],[.105,.015,.017,0,1]].map(q=>[s*(.307-Math.max(0,q[0])*.91),1.382+q[0],0,q[1],q[2],q[3],q[4],q[5]||0]);let muscle=tube(T,root,[torso,u,l],ar,m.giantSkin),mp=muscle.geometry.attributes.position;for(let i=0;i<mp.count;i++){let x=mp.getX(i),y=mp.getY(i),z=mp.getZ(i),bulge=.022*Math.exp(-(((y-1.21)/.080)**2))*clamp(z/.10,0,1)+.012*Math.exp(-(((y-1.00)/.085)**2))*clamp(z/.08,0,1),triceps=.014*Math.exp(-(((y-1.21)/.09)**2))*clamp(-z/.10,0,1);mp.setZ(i,z+bulge-triceps)}muscle.geometry.computeVertexNormals();smoothRingSeam(muscle.geometry,24);
+    const ar=[[-.606,.061,.049,2,1],[-.52,.066,.059,2,1],[-.455,.087,.084,2,1],[-.375,.097,.094,2,1],[-.337,.081,.079,2,.75,1],[-.31,.076,.078,2,.52,1],[-.28,.085,.085,2,.25,1],[-.23,.097,.102,1,1],[-.16,.118,.117,1,1],[-.085,.13,.13,1,1],[-.025,.138,.132,1,.74,0],[.045,.131,.115,1,.48,0],[.085,.107,.088,1,.14,0],[.105,.015,.017,0,1]].map(q=>[s*(.307-Math.max(0,q[0])*.91),1.382+q[0],0,q[1],q[2],q[3],q[4],q[5]||0]);// The original upper deltoid ended as a spike separated from the
+    // neck. Continue its existing skinned surface medially into the trap.
+    ar.splice(-3,3,...[
+      [.045,.230,.170,.111,.52],[.067,.214,.159,.103,.38],
+      [.085,.180,.138,.093,.22],[.097,.142,.112,.081,.11],
+      [.105,.099,.063,.065,.04],[.106,.075,.009,.012,0]
+    ].map(([y,xc,rx,rz,w])=>[s*xc,1.382+y,-.010,rx,rz,1,w,0]));
+    let muscle=tube(T,root,[torso,u,l],ar,m.giantSkin),mp=muscle.geometry.attributes.position;
+    const weights=muscle.geometry.attributes.skinWeight;
+    for(let i=0;i<mp.count;i++){if(mp.getY(i)<1.422)continue;const reach=clamp((Math.abs(mp.getX(i))-.086)/.239,0,1),w=weights.getX(i)*reach;weights.setXY(i,w,1-w)}
+    weights.needsUpdate=true;for(let i=0;i<mp.count;i++){let x=mp.getX(i),y=mp.getY(i),z=mp.getZ(i),bulge=.022*Math.exp(-(((y-1.21)/.080)**2))*clamp(z/.10,0,1)+.012*Math.exp(-(((y-1.00)/.085)**2))*clamp(z/.08,0,1),triceps=.014*Math.exp(-(((y-1.21)/.09)**2))*clamp(-z/.10,0,1);mp.setZ(i,z+bulge-triceps)}muscle.geometry.computeVertexNormals();smoothRingSeam(muscle.geometry,24);
     o(h,'smooth','giantSkin',0,-.044,.004,.133,.15,.090);
     // Folded, asymmetric digits read as a hand in silhouette; thumb stays
     // inside the existing palm breadth. The hand/prop contact stays fixed.
@@ -774,7 +803,20 @@ function makeGreenGiant(T,id){
     o(h,'smooth','giantSkin',-s*.047,-.077,.046,.032,.042,.034,-.40,0,s*.60);
     return{u,l,h}}
   function leg(s){let t=bone(T,pelvis,s*.134,.94,0),l=bone(T,t,0,-.43,0);
-    const lr=[[-.800,.076,.068,2,1],[-.705,.091,.092,2,1],[-.61,.100,.096,2,1],[-.48,.091,.091,2,.78,1],[-.43,.085,.091,2,.5,1],[-.395,.096,.095,2,.22,1],[-.32,.104,.107,1,1],[-.24,.121,.126,1,1],[-.15,.133,.131,1,1],[-.061,.137,.128,1,.79,0],[.001,.119,.110,1,.53,0],[.054,.086,.078,1,.22,0],[.078,.002,.002,0,1]].map(q=>[s*.134,.94+q[0],0,q[1],q[2],q[3],q[4],q[5]||0]);const limb=tube(T,root,[pelvis,t,l],lr,m.giantPants);groupSkinMaterial(limb,[m.giantPants,m.giantSkin],(x,y,z)=>y<.433+.037*Math.sin(Math.atan2(z,x-s*.134)*7+s)?1:0);o(l,loft(T,[[-.504,.078,.133,.067],[-.493,.082,.146,.069],[-.469,.092,.159,.072],[-.42,.09,.143,.065],[-.35,.078,.073,.003]],32),'giantSkin');for(let j=0;j<5;j++)o(l,'smooth','giantSkin',-.056+j*.028,-.471,.185-.006*j,.033,.055,.064);return{t,l}}
+    const lr=[[-.800,.076,.068,2,1],[-.705,.091,.092,2,1],[-.61,.100,.096,2,1],[-.48,.091,.091,2,.78,1],[-.43,.085,.091,2,.5,1],[-.395,.096,.095,2,.22,1],[-.32,.104,.107,1,1],[-.24,.121,.126,1,1],[-.15,.133,.131,1,1],[-.061,.137,.128,1,.79,0],[.001,.119,.110,1,.53,0],[.054,.086,.078,1,.22,0],[.078,.002,.002,0,1]].map(q=>[s*.134,.94+q[0],0,q[1],q[2],q[3],q[4],q[5]||0]);// Put a real edge loop at the torn hem. Selecting whole coarse
+    // triangles by their centroid used to make long green spikes.
+    const bottom=lr.find(q=>q[1]>.32),top=lr.find(q=>q[1]>.45),hem=.433;
+    for(const y of [.394,hem,.453]){const k=(y-bottom[1])/(top[1]-bottom[1]);
+      lr.push([s*.134,y,0,bottom[3]+k*(top[3]-bottom[3]),bottom[4]+k*(top[4]-bottom[4]),2,bottom[6]+k*(top[6]-bottom[6]),1])}
+    lr.sort((a,b)=>a[1]-b[1]);
+    const limb=tube(T,root,[pelvis,t,l],lr,m.giantPants);
+    groupSkinMaterial(limb,[m.giantPants,m.giantSkin],(_x,y)=>y<hem?1:0);
+    const geo=limb.geometry,verts=geo.attributes.position;
+    for(let i=0;i<verts.count;i++)if(Math.abs(verts.getY(i)-hem)<1e-5){
+      const a=Math.atan2(verts.getZ(i),verts.getX(i)-s*.134);
+      verts.setY(i,hem+.018*Math.sin(7*a+s)+.004*Math.sin(3*a-s));
+    }
+    geo.computeVertexNormals();smoothRingSeam(geo,24);o(l,loft(T,[[-.504,.078,.133,.067],[-.493,.082,.146,.069],[-.469,.092,.159,.072],[-.42,.09,.143,.065],[-.35,.078,.073,.003]],32),'giantSkin');for(let j=0;j<5;j++)o(l,'smooth','giantSkin',-.056+j*.028,-.471,.185-.006*j,.033,.055,.064);return{t,l}}
   const a=arm(-1),b=arm(1),ll=leg(-1),rr=leg(1),prop=group(T,b.h,0,-.06,.025);prop.visible=false;mergeRigid(T,root);
   return{root,torso,head,upperArmL:a.u,lowerArmL:a.l,handL:a.h,upperArmR:b.u,lowerArmR:b.l,handR:b.h,thighL:ll.t,shinL:ll.l,thighR:rr.t,shinR:rr.l,prop,...face};
 }
