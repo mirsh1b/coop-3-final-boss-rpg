@@ -127,6 +127,33 @@ function costumePerformance(T,r,slot){
    restore(){for(const {o,rest,auto} of shells){o.matrix.copy(rest);o.matrixAutoUpdate=auto;o.matrixWorldNeedsUpdate=true;}}
  };
 }
+// Different weights of cloth respond to the same gust at different times.
+// This changes only the inputs to the existing hem deformation, never a rig
+// transform. Leave the authored snag, glide, contacts and vehicle poses alone.
+function looseCape(r,id,q,b,p,t,event,location){
+ const micro=q.seated&&(q.mount==='batScooter'||q.mount==='batGyro'),authored=b.id==='b67'||b.id==='b71';
+ const normalSpeed=micro?1.45:authored?Math.max(q.speed,1.2*S(Math.min(p,1-p)*5)):q.speed;
+ const free=(!q.seated&&!q.poseBridge&&!q.gliding&&!q.dead&&!authored&&!event&&
+   ['pursuit','escape','tension','reveal','exchange','humor'].includes(TYPE(b)))?S(Math.min(p,1-p)*6):0;
+ let clock=t,speed=normalSpeed,turn=event?1:0;
+ if(free){
+   const wind=location==='roof'?.95:location==='dock'?.70:location==='street'?.40:.09;
+   const heavy=id==='A',lag=heavy?.58:.19,local=t-lag;
+   const gust=.5+.32*Math.sin(local*.84+q.x*.14)+.18*Math.sin(local*1.61-q.z*.08);
+   const cross=Math.sin(.91-r.root.rotation.y),travel=S(q.speed/2);
+   speed+=free*wind*(.22+.85*gust);
+   turn+=free*(wind*cross*(.42+.75*gust)+.36*travel*Math.sin(q.distance*3.4-lag));
+   clock+=free*((heavy?-.31:.27)+.14*Math.sin(local*.73+q.z*.06));
+ }
+ r.updateCape(clock,speed,turn,q.seated&&!micro,q.glideAmount||0);
+}
+function curlSheet(geo,t,seed){
+ const a=geo.attributes.position,fold=t*3.6+seed*1.73,tip=.016+.011*Math.sin(fold);
+ for(let i=0;i<a.count;i++){const u=a.getX(i)/.08,v=a.getY(i)/.11;
+   a.setZ(i,tip*(v*v-.33)+.010*u*v*Math.sin(fold-.8)+.0045*u*u*Math.sin(fold*1.47+v));
+ }
+ a.needsUpdate=true;geo.computeVertexNormals();
+}
 function drapeFlag(geo,rest,t){
  const a=geo.attributes.position,gust=.62+.24*Math.sin(t*1.17)+.14*Math.sin(t*1.91+.6);
  for(let i=0;i<a.count;i++){const j=i*3,x=rest[j],y=rest[j+1],u=x/.9+.5,v=.5-y/.64;
@@ -202,7 +229,8 @@ export function createAction(T,scene,actors,world,location){
  const roofCover=node('Theatrical rooftop service crates');prop(roofCover,edge,0,.38,0,1.25,.76,.80);prop(roofCover,steel,0,.79,0,1.30,.06,.85);for(let x of [-.56,.56])prop(roofCover,ochre,x,.40,0,.055,.73,.83);roofCover.visible=false;
  const umbrella=node('Comic inverted umbrella'),canopy=mesh(g(new T.ConeGeometry(.42,.28,12,1,true)),std(0x476b72,.64,0,{side:T.DoubleSide}),umbrella);canopy.position.y=.16;prop(umbrella,steel,0,-.12,0,.022,.48,.022);prop(umbrella,edge,.07,-.37,0,.17,.035,.038);
  const flag=node('Weathered cloth flag'),cloth=g(new T.PlaneGeometry(.90,.64,12,7)),flagMesh=mesh(cloth,std(0x733e36,.86,0,{side:T.DoubleSide}),flag),flagBase=cloth.attributes.position.array.slice();
- const papers=Array.from({length:9},(_,i)=>mesh(g(new T.PlaneGeometry(.16,.22)),i%3===0?paper:std(0xc9c4a8,.88,0,{side:T.DoubleSide})));
+ const creamSheet=std(0xc9c4a8,.88,0,{side:T.DoubleSide});
+ const papers=Array.from({length:9},(_,i)=>mesh(g(new T.PlaneGeometry(.16,.22,4,5)),i%3===0?paper:creamSheet));
  const glow=mesh(sphere,std(0x73c98b,.38,.1,{emissive:0x59be79,emissiveIntensity:2.8}));glow.visible=false;
  const flashes=Array.from({length:5},()=>{let p=node('Stylized flash'),core=mesh(sphere,fx(0xffd19a,1,true),p),halo=mesh(sphere,fx(0xff953b,.35,true),p),light=new T.PointLight(0xffb762,0,3.8,2);p.add(light);return{p,core,halo,light}});
  const flareLines=Array.from({length:6},()=>{let geo=g(new T.BufferGeometry()),pts=new Float32Array(6);geo.setAttribute('position',new T.BufferAttribute(pts,3));let o=new T.Line(geo,m(new T.LineBasicMaterial({color:0xffc777,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending})));o.frustumCulled=false;group.add(o);return{o,pts}});
@@ -442,7 +470,7 @@ export function createAction(T,scene,actors,world,location){
     if(hero&&id==='B'&&!q.seated){let vlt=events.find(e=>e.kind==='vault'&&Math.abs(time-e.time)<.75);if(vlt){let u=Math.sin(C((time-vlt.time+.75)/1.5,0,1)*Math.PI);r.root.position.y+=.21*u;rotate(r,'thighL',-.75*u);rotate(r,'shinL',.82*u);rotate(r,'thighR',.20*u);rotate(r,'head',-.14*u)}}
     if(cameo?.actor===id&&time>=cameo.revealAt&&!dead[id]&&cameo.style!=='green-giant'){let v=S((time-cameo.revealAt)/.32)*S((cameo.revealAt+2.8-time)/.6);rotate(r,'torso',-.08*v,0,.19*v);rotate(r,'head',-.18*v,.30*v,-.12*v);rotate(r,'upperArmL',-.58*v,0,-.64*v);rotate(r,'lowerArmL',-.84*v)}
     if(r.root.visible)performances[id].sample(time,q.speed,dead[id]?1-S((time-dead[id].at)/.78):1);
-    if(typeof r.updateCape==='function')r.updateCape(time,q.seated&&['batScooter','batGyro'].includes(q.mount)?1.45:bid==='b67'||bid==='b71'?Math.max(q.speed,1.2*S(Math.min(p,1-p)*5)):q.speed,ev?1:0,q.seated&&!['batScooter','batGyro'].includes(q.mount),q.glideAmount||0);
+    if(typeof r.updateCape==='function')looseCape(r,id,q,b,p,time,ev,location);
     let count=(dead[id]?3:0)+events.filter(e=>e.kind==='impact'&&e.mark&&e.target===id&&e.time<=time&&!(visualGuest&&e.beatId==='b60'&&id==='enemy3')).length+Math.ceil(inj*2);for(let j=0;j<marks[id].length;j++)marks[id][j].visible=j<count;
   }
   // A nonviolent roadside cameo clears a theatrical prop while the riders pass.
@@ -494,7 +522,7 @@ export function createAction(T,scene,actors,world,location){
    cart.visible=bid==='b05'&&p>.04&&p<.97;if(cart.visible){let u=S((p-.05)/.88);cart.position.set(L(-7.3,7.3,u),0,(pos.A.z+pos.B.z)*.5+3.0);cart.rotation.y=Math.PI/2+.12*Math.sin(p*Math.PI);for(let w of cartWheels)w.rotation.y=u*30;}
    umbrella.visible=bid==='b11'&&p>.08&&p<.93;if(umbrella.visible){let q=point(T,d,'torso',[.28,.22,.46]),v=S((p-.16)/.23);umbrella.position.copy(q);umbrella.rotation.set(-.28+.50*Math.sin(p*TAU),d.root.rotation.y,.43*Math.sin(time*2.0));canopy.rotation.x=(v>.5?Math.PI:0)*S((p-.42)/.24);arm(T,d,'R',q.clone().add(new T.Vector3(0,-.20,0)),.9,true)}
    flag.visible=bid==='b43'&&p>.06&&p<.92;if(flag.visible){flag.position.copy(point(T,a,'torso',[0,.33,.32]));flag.rotation.set(.16*Math.sin(time*3),a.root.rotation.y,.24*Math.sin(time*2.4));drapeFlag(cloth,flagBase,time)}
-   for(let i=0;i<papers.length;i++){let o=papers[i];o.visible=['b19','b22','b24'].includes(bid)&&p>.12&&p<.84;if(!o.visible)continue;let q=point(T,bid==='b19'?d:a,'torso',[0,.12,.33]),u=C((p-.12)*1.5,0,1),rad=(.28+.07*i)*Math.sin(Math.PI*u);o.position.set(q.x+Math.sin(i*2.4+time*.81)*rad,Math.max(.05,q.y+Math.cos(i*.72)*.43-u*.92),q.z+Math.cos(i*1.8+time*.63)*rad);o.rotation.set(time*.8+i*.72,time*1.17+i*2.1,time*.6+i)}
+   for(let i=0;i<papers.length;i++){let o=papers[i];o.visible=['b19','b22','b24'].includes(bid)&&p>.12&&p<.84;if(!o.visible)continue;let q=point(T,bid==='b19'?d:a,'torso',[0,.12,.33]),u=C((p-.12)*1.5,0,1),rad=(.28+.07*i)*Math.sin(Math.PI*u);o.position.set(q.x+Math.sin(i*2.4+time*.81)*rad,Math.max(.05,q.y+Math.cos(i*.72)*.43-u*.92),q.z+Math.cos(i*1.8+time*.63)*rad);const flutter=time*3.6+i*1.73;o.rotation.set(time*.8+i*.72+.24*Math.sin(flutter),time*1.17+i*2.1,time*.6+i+.16*Math.cos(flutter*.89));curlSheet(o.geometry,time,i)}
    glow.visible=bid==='b48'&&p>.72;const relay=W.storyProps?.relay;if(bid==='b48'&&relay){if(p>.45){let u=S((p-.45)/.28);caseObj.position.lerp(new T.Vector3(relay.x??1.1,1.08,(relay.z??15.6)-.68),u);}const opt=choice(choices,'c12');if(opt&&relay.setState)relay.setState(opt==='a'?'white':'green');}
    if(glow.visible){glow.position.copy(caseObj.position).add(new T.Vector3(0,.15,.035));glow.scale.setScalar(.085+.01*Math.sin(time*8));let white=choice(choices,'c12')==='a';glow.material.color.setHex(white?0xffeed4:0x74d5a5);glow.material.emissive.setHex(white?0xfff0d7:0x50c58a)}
    if(['b02','b21','b42','b43','b45','b47'].includes(bid)&&!pos.A.seated){let injured=['b02','b21','b42'].includes(bid)?'B':state.injuryA>state.injuryB?'A':'B',helper=OPP(injured);arm(T,rigs[helper],helper==='A'?'R':'L',point(T,rigs[injured],'torso',[injured==='A'?.20:-.20,.33,.06]),str*.84,true)}
