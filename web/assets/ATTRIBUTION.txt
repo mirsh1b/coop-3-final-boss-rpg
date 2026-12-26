@@ -1,0 +1,33 @@
+Original procedural fan-film costumes, geometry, nonfunctional vehicles and fictional signage. No protected external characters/models or actor scans.
+
+PBR Asphalt025B (wet-asphalt): ambientCG, https://ambientcg.com/a/Asphalt025B ; Creative Commons CC0 1.0, https://docs.ambientcg.com/license/ .
+PBR Concrete035 (old-concrete): ambientCG, https://ambientcg.com/a/Concrete035 ; Creative Commons CC0 1.0, https://docs.ambientcg.com/license/ .
+PBR Bricks001 (dark-brick): ambientCG, https://ambientcg.com/a/Bricks001 ; Creative Commons CC0 1.0, https://docs.ambientcg.com/license/ .
+PBR Fabric004 (carbon-cloth): ambientCG, https://ambientcg.com/a/Fabric004 ; Creative Commons CC0 1.0, https://docs.ambientcg.com/license/ .
+Head-only anatomy MakeHuman HM08 base mesh, Data Collection AB, Joel Palmius and Jonas Hauquier, CC0 1.0, source https://github.com/makehumancommunity/makehuman/blob/3c701a8e52f09e69922e8b598d23be2d7dfc49e3/makehuman/data/3dobjs/base.obj ; https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md section C. Source SHA256 8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c. Only head-region polygons included.
+Head-only diffuse/normal/spec maps Aksel by Mindfront and light male freckles by MargaretToigo, official Skins02 pack, CC0 1.0. https://static.makehumancommunity.org/assets/assetpacks/skins02.html ; source zip SHA256 1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae. Non-head UVs discarded; original antialiased cowl/domino masks and theatrical color generated from exact UV geometry. No nude body model/texture packaged.
+
+adult-head-aksel-color.jpg 308424 bytes SHA256 b82183442a336631a21f5bf7116261c2053c1eff9bbc4c9ee092318296fb9392
+adult-head-batman-color.jpg 185887 bytes SHA256 97c0e3b62f560a6c06ecad912d7e800713831f2316640f85b46a1e499efb54a0
+adult-head-batman-normal.jpg 176872 bytes SHA256 6ca31fc069e2550e9d92a0936933ca6583e54666b3457cea175803c2bc0e4a3b
+adult-head-batman-roughness.jpg 123337 bytes SHA256 846a8c2a2f777e85267ee199e0ebf58a401c7ec59d28578150e319c20e2b772d
+adult-head-normal.jpg 416957 bytes SHA256 8fdfe5756eea92570cbc922bff894ba584b3b3fb052b7933762bda3551a5ff4f
+adult-head-robin-color.jpg 329876 bytes SHA256 f52264a2b98f0e9f418e15a38ed9eebf195b8e87656dec422272c5fa1aa73d17
+adult-head-robin-normal.jpg 371524 bytes SHA256 11c566eb644a8d02ca7f4399b32a7e94c56d97477e1923221daee59414fd8a60
+adult-head-robin-roughness.jpg 94892 bytes SHA256 b816a22948826beffd4f6a44b47840c9d5b33048c79f26321c96c12d742a1a36
+adult-head-roughness.jpg 88856 bytes SHA256 faa99397bbb6f95b71923616b0e5a9dba1c42fea76bcc131b13b233d34ad03c5
+adult-head-theatre-color.jpg 240410 bytes SHA256 85667ebfc565c3c7de887c6076d43edbf048fed0fd7ba050860288b17a8e5327
+adult-head-younger-color.jpg 323420 bytes SHA256 689d2b7cbe554649e75d22291b7b9936aa1f6c04044951cafbd316348e6cad54
+carbon-cloth-color.jpg 173775 bytes SHA256 6f825ef50cab7a7d12af2a4726aab8311fb96d574062397c27d984cdf64652a4
+carbon-cloth-normal.jpg 513131 bytes SHA256 9f3d8162fbb58ab59a702ff74244263dcae3077f3fa9d9035f69b4b16894a38a
+carbon-cloth-roughness.jpg 342401 bytes SHA256 701222c33d62245be1ea68a68fc4c0db0e3bf2bcf89eb849641b52f2074da10e
+dark-brick-color.jpg 895575 bytes SHA256 496f6cfc9c1a7c7750e00927ede215de279a2b28833c51e97fdb8f1f71175a0a
+dark-brick-normal.jpg 977022 bytes SHA256 e6203542a4c068cfac844a1a84b07d559b3d3a31c14bd6eb617d549c4dfdc0d5
+dark-brick-roughness.jpg 400736 bytes SHA256 caefa4bfd4b8fd88e57fd92a857b18ba45bf2cb8ed4d12dd1bfbaf1641625a8b
+old-concrete-color.jpg 658698 bytes SHA256 9e75883b8c6211bb617c54b7efa08282f1f4733a87a0c0e85060120314803ed8
+old-concrete-normal.jpg 745218 bytes SHA256 7a21c3664be029f9fc82342ec0b060b7d6502035a0ed872d6178b66860d8c26d
+old-concrete-roughness.jpg 331974 bytes SHA256 33be16d7b3c294f16989e3cd6abbaa03ae417dc9356dd0ebcd92628355cc7a6a
+wet-asphalt-color.jpg 1058136 bytes SHA256 3f73bafbf1053aceb3fb0db3f27b82399018d720e87474a4767de0b7527cf8b9
+wet-asphalt-normal.jpg 2019610 bytes SHA256 07bfb0f45a5db7c5309607490569c752e80eac8537e798b164d8e8cc741c92e0
+wet-asphalt-roughness.jpg 654528 bytes SHA256 13352557e9c070a52843848616e81357ef4320c17bf25737f356092eab3ec65b
+Original fictional green giant face color derived from masked CC0 Aksel facial map; 222392 bytes SHA256 cf3d8695362ab229c395773255dbf870c1b9227fc78552efb5e88942a9b9369e
