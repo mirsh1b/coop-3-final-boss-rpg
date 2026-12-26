@@ -1,0 +1,3499 @@
+{
+  "title": "Готэм: Ночной рейс",
+  "duration": 720,
+  "premise": "Готэм. После аварии на причале взрослый Робин нашёл запись приказа скрыть опасную неисправность. Бэтмен и Робин должны донести доказательства до независимой редакции до рассвета.",
+  "roles": [
+    {
+      "id": "A",
+      "name": "Бэтмен",
+      "description": "Тёмный рыцарь, защитник Готэма"
+    },
+    {
+      "id": "B",
+      "name": "Робин",
+      "description": "Взрослый напарник Бэтмена, 25+"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc01",
+      "location": "dock",
+      "start": 0,
+      "end": 100,
+      "title": "01 · Долг у причала",
+      "cast": {
+        "enemy1": {
+          "id": "dock-criminal-1",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy2": {
+          "id": "dock-criminal-2",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy3": {
+          "id": "dock-criminal-3",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "civilian": {
+          "id": "dock-civilian",
+          "adult": true,
+          "type": "civilian",
+          "description": "Взрослый свидетель"
+        },
+        "A": {
+          "id": "hero-batman",
+          "adult": true,
+          "type": "hero"
+        },
+        "B": {
+          "id": "hero-robin-adult",
+          "adult": true,
+          "ageMinimum": 25,
+          "type": "hero"
+        }
+      },
+      "beats": [
+        {
+          "id": "b01",
+          "at": 0,
+          "end": 12,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Ливень в Готэме. Бэтмен и взрослый Робин бегут вдоль мокрых контейнеров; Робин прижимает жёлтый футляр.",
+          "action": "Ливень в Готэме. Бэтмен и взрослый Робин бегут вдоль мокрых контейнеров; Робин прижимает жёлтый футляр.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ]
+        },
+        {
+          "id": "b02",
+          "at": 12,
+          "end": 25,
+          "type": "cover",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Яркие театральные вспышки у ящиков. Робин падает у опрокинутого ящика, футляр скользит по мокрому полу.",
+          "action": "Яркие театральные вспышки у ящиков. Робин падает у опрокинутого ящика, футляр скользит по мокрому полу.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c01",
+              "optionId": "a",
+              "visual": "Бэтмен подхватывает Робина; на его рукаве появляется красный след.",
+              "branchCue": "Бэтмен подхватывает Робина; на его рукаве появляется красный след.",
+              "staging": {
+                "kind": "assistHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              },
+              "at": 24
+            },
+            {
+              "choiceId": "c01",
+              "optionId": "b",
+              "visual": "Бэтмен удерживает футляр, Робин поднимается самостоятельно.",
+              "branchCue": "Бэтмен удерживает футляр, Робин поднимается самостоятельно.",
+              "staging": {
+                "kind": "caseClutch",
+                "actor": "A",
+                "target": "B",
+                "prop": "case"
+              },
+              "at": 24
+            }
+          ]
+        },
+        {
+          "id": "b03",
+          "at": 25,
+          "end": 33,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Робин находит огромную бирку «ХРУПКОЕ», кланяется ящику и возвращается к Бэтмену.",
+          "action": "Робин находит огромную бирку «ХРУПКОЕ», кланяется ящику и возвращается к Бэтмену.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ],
+          "branch": [
+            {
+              "choiceId": "c01",
+              "optionId": "a",
+              "visual": "Бэтмен подхватывает Робина; на его рукаве появляется красный след.",
+              "branchCue": "Бэтмен подхватывает Робина; на его рукаве появляется красный след.",
+              "staging": {
+                "kind": "assistHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            },
+            {
+              "choiceId": "c01",
+              "optionId": "b",
+              "visual": "Бэтмен удерживает футляр, Робин поднимается самостоятельно.",
+              "branchCue": "Бэтмен удерживает футляр, Робин поднимается самостоятельно.",
+              "staging": {
+                "kind": "caseClutch",
+                "actor": "A",
+                "target": "B",
+                "prop": "case"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b04",
+          "at": 33,
+          "end": 48,
+          "type": "clash",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Два преступника выскакивают из дождя. Герои отражают нападение в постановочной схватке.",
+          "action": "Два преступника выскакивают из дождя. Герои отражают нападение в постановочной схватке.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "casualties": [
+            {
+              "id": "f01",
+              "target": "enemy1",
+              "actor": "enemy1",
+              "source": "enemy2",
+              "identity": "dock-criminal-1",
+              "at": 39.8,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b05",
+          "at": 48,
+          "end": 61,
+          "type": "escape",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Тяжёлая красная тележка катится мимо, цепи качаются. Герои уходят под навес.",
+          "action": "Тяжёлая красная тележка катится мимо, цепи качаются. Герои уходят под навес.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "casualties": [
+            {
+              "id": "f02",
+              "target": "enemy3",
+              "actor": "enemy3",
+              "source": null,
+              "identity": "dock-criminal-3",
+              "at": 53.6,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b06",
+          "at": 61,
+          "end": 68,
+          "type": "humor",
+          "focus": "both",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Робин замечает прилипший к плащу огромный ценник. Бэтмен проверяет закрытую будку.",
+          "action": "Робин замечает прилипший к плащу огромный ценник. Бэтмен проверяет закрытую будку.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ]
+        },
+        {
+          "id": "b07",
+          "at": 68,
+          "end": 78,
+          "type": "tension",
+          "focus": "B",
+          "category": "serious",
+          "intensity": 0.36,
+          "visual": "Под красным фонарём Робин показывает товарищу футляр. Их силуэты отражены в мокром стекле.",
+          "action": "Под красным фонарём Робин показывает товарищу футляр. Их силуэты отражены в мокром стекле.",
+          "shotPlan": [
+            "dialogue",
+            "two"
+          ]
+        },
+        {
+          "id": "b08",
+          "at": 78,
+          "end": 100,
+          "type": "escape",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Сирена и вспышка над причалом. Герои выходят через ворота к городской улице, футляр и документ остаются при них.",
+          "action": "Сирена и вспышка над причалом. Герои выходят через ворота к городской улице, футляр и документ остаются при них.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c02",
+              "optionId": "a",
+              "visual": "Робин поднимает страницу журнала.",
+              "branchCue": "Робин поднимает страницу журнала.",
+              "staging": {
+                "kind": "documentPickup",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              },
+              "at": 90
+            },
+            {
+              "choiceId": "c02",
+              "optionId": "b",
+              "visual": "Робин зовёт Бэтмена к выходу, лист остаётся.",
+              "branchCue": "Робин зовёт Бэтмена к выходу, лист остаётся.",
+              "staging": {
+                "kind": "hurry",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              },
+              "at": 90
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d01_01",
+          "at": 2,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Футляр у меня. Они идут следом."
+        },
+        {
+          "id": "d01_02",
+          "at": 8,
+          "duration": 4,
+          "speaker": "A",
+          "text": "К выходу. Не отставай."
+        },
+        {
+          "id": "d01_03",
+          "at": 26,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Хрупкое. Вот это про нас."
+        },
+        {
+          "id": "d01_04",
+          "at": 30,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Робин. Соберись."
+        },
+        {
+          "id": "d01_05",
+          "at": 42,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Здесь кто-то ещё есть."
+        },
+        {
+          "id": "d01_06",
+          "at": 56,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Я вижу ворота впереди."
+        },
+        {
+          "id": "d01_07",
+          "at": 62,
+          "duration": 4,
+          "speaker": "B",
+          "text": "У будки даже охрана на перерыве."
+        },
+        {
+          "id": "d01_08",
+          "at": 69,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Запись цела. Они скрыли аварию."
+        },
+        {
+          "id": "d01_09",
+          "at": 74,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Эта запись должна увидеть рассвет."
+        },
+        {
+          "id": "d01_10",
+          "at": 91,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Двигаемся к улице."
+        },
+        {
+          "id": "d01_11",
+          "at": 96,
+          "duration": 4,
+          "speaker": "B",
+          "text": "И не оставляем никого позади."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c01",
+          "at": 14,
+          "deadline": 24,
+          "owner": "A",
+          "prompt": "Робин оступился. Сперва помочь другу или сохранить запись?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Подхватить Робина",
+              "summary": "Бэтмен принимает удар, спасая друга.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 1,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "Бэтмен подхватывает Робина; на его рукаве появляется красный след.",
+              "staging": {
+                "kind": "assistHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Сначала футляр",
+              "summary": "Бэтмен удерживает запись, Робин встаёт сам.",
+              "effects": {
+                "trust": -1,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 1
+              },
+              "branchCue": "Бэтмен удерживает футляр, Робин поднимается самостоятельно.",
+              "staging": {
+                "kind": "caseClutch",
+                "actor": "A",
+                "target": "B",
+                "prop": "case"
+              }
+            }
+          ],
+          "default": "a"
+        },
+        {
+          "id": "c02",
+          "at": 80,
+          "deadline": 90,
+          "owner": "B",
+          "prompt": "На полу лежит журнал. Вернуться за ним?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Поднять документ",
+              "summary": "Дополнительная запись укрепляет доказательства.",
+              "effects": {
+                "trust": 1,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 2
+              },
+              "branchCue": "Робин поднимает страницу журнала.",
+              "staging": {
+                "kind": "documentPickup",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Уходить сейчас",
+              "summary": "Герои быстрее выходят, документ остаётся.",
+              "effects": {
+                "trust": 0,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 0
+              },
+              "branchCue": "Робин зовёт Бэтмена к выходу, лист остаётся.",
+              "staging": {
+                "kind": "hurry",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              }
+            }
+          ],
+          "default": "a"
+        }
+      ]
+    },
+    {
+      "id": "sc02",
+      "location": "street",
+      "start": 100,
+      "end": 200,
+      "title": "02 · След в переулке",
+      "cast": {
+        "enemy1": {
+          "id": "street-criminal-1",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy2": {
+          "id": "street-criminal-2",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy3": {
+          "id": "street-criminal-3",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "civilian": {
+          "id": "street-civilian",
+          "adult": true,
+          "type": "civilian",
+          "description": "Взрослый свидетель"
+        },
+        "A": {
+          "id": "hero-batman",
+          "adult": true,
+          "type": "hero"
+        },
+        "B": {
+          "id": "hero-robin-adult",
+          "adult": true,
+          "ageMinimum": 25,
+          "type": "hero"
+        }
+      },
+      "beats": [
+        {
+          "id": "b09",
+          "at": 100,
+          "end": 112,
+          "type": "pursuit",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Герои бегут по мокрой городской улице к остановке. Машина резко тормозит, фонари качаются.",
+          "action": "Герои бегут по мокрой городской улице к остановке. Машина резко тормозит, фонари качаются.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c02",
+              "optionId": "a",
+              "visual": "Робин поднимает страницу журнала.",
+              "branchCue": "Робин поднимает страницу журнала.",
+              "staging": {
+                "kind": "documentPickup",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              }
+            },
+            {
+              "choiceId": "c02",
+              "optionId": "b",
+              "visual": "Робин зовёт Бэтмена к выходу, лист остаётся.",
+              "branchCue": "Робин зовёт Бэтмена к выходу, лист остаётся.",
+              "staging": {
+                "kind": "hurry",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b10",
+          "at": 112,
+          "end": 125,
+          "type": "rescue",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Потерявший ориентацию взрослый прохожий у бордюра; рядом возникает преследователь. Бэтмен останавливается.",
+          "action": "Потерявший ориентацию взрослый прохожий у бордюра; рядом возникает преследователь. Бэтмен останавливается.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c03",
+              "optionId": "a",
+              "visual": "Бэтмен выводит прохожего из опасного места, преступник остаётся жив.",
+              "branchCue": "Бэтмен выводит прохожего из опасного места, преступник остаётся жив.",
+              "staging": {
+                "kind": "assistCivilian",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "none"
+              },
+              "at": 124
+            },
+            {
+              "choiceId": "c03",
+              "optionId": "b",
+              "visual": "Преследователь падает и больше не поднимается; Бэтмен уводит Робина.",
+              "branchCue": "Преследователь падает и больше не поднимается; Бэтмен уводит Робина.",
+              "staging": {
+                "kind": "withdraw",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              },
+              "at": 124,
+              "fatal": {
+                "id": "f09",
+                "target": "enemy3",
+                "actor": "enemy3",
+                "source": "A",
+                "identity": "street-criminal-3",
+                "at": 124.55,
+                "when": {
+                  "c03": "b"
+                },
+                "cause": "stunt",
+                "blood": true,
+                "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+              }
+            }
+          ]
+        },
+        {
+          "id": "b11",
+          "at": 125,
+          "end": 133,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Робин поднимает вывернутый зонт, тот выворачивается обратно. Бэтмен молчит.",
+          "action": "Робин поднимает вывернутый зонт, тот выворачивается обратно. Бэтмен молчит.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ],
+          "branch": [
+            {
+              "choiceId": "c03",
+              "optionId": "a",
+              "visual": "Бэтмен выводит прохожего из опасного места, преступник остаётся жив.",
+              "branchCue": "Бэтмен выводит прохожего из опасного места, преступник остаётся жив.",
+              "staging": {
+                "kind": "assistCivilian",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "none"
+              }
+            },
+            {
+              "choiceId": "c03",
+              "optionId": "b",
+              "visual": "Преследователь падает и больше не поднимается; Бэтмен уводит Робина.",
+              "branchCue": "Преследователь падает и больше не поднимается; Бэтмен уводит Робина.",
+              "staging": {
+                "kind": "withdraw",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b12",
+          "at": 133,
+          "end": 148,
+          "type": "clash",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Стилизованные вспышки у пустого киоска, плакат рвётся; герои продолжают постановочную схватку.",
+          "action": "Стилизованные вспышки у пустого киоска, плакат рвётся; герои продолжают постановочную схватку.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "casualties": [
+            {
+              "id": "f03",
+              "target": "enemy1",
+              "actor": "enemy1",
+              "source": "enemy2",
+              "identity": "street-criminal-1",
+              "at": 139.8,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b13",
+          "at": 148,
+          "end": 161,
+          "type": "pursuit",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Герои бегут мимо такси и старых вывесок; преследователи появляются в глубине улицы.",
+          "action": "Герои бегут мимо такси и старых вывесок; преследователи появляются в глубине улицы.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ]
+        },
+        {
+          "id": "b14",
+          "at": 161,
+          "end": 168,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Плюшевый маяк качает головой в витрине. Робин на секунду салютует фигурке.",
+          "action": "Плюшевый маяк качает головой в витрине. Робин на секунду салютует фигурке.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ]
+        },
+        {
+          "id": "b15",
+          "at": 168,
+          "end": 178,
+          "type": "reveal",
+          "focus": "both",
+          "category": "serious",
+          "intensity": 0.36,
+          "visual": "Под аркой Бэтмен замечает эмблему вымышленного «Меридиана» на листе. Робин отводит взгляд.",
+          "action": "Под аркой Бэтмен замечает эмблему вымышленного «Меридиана» на листе. Робин отводит взгляд.",
+          "shotPlan": [
+            "dialogue",
+            "two"
+          ]
+        },
+        {
+          "id": "b16",
+          "at": 178,
+          "end": 200,
+          "type": "escape",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Фары отражаются в лужах; герои бросаются к старому складу, дверь закрывается за ними.",
+          "action": "Фары отражаются в лужах; герои бросаются к старому складу, дверь закрывается за ними.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c04",
+              "optionId": "a",
+              "visual": "Робин передаёт Бэтмену лист с эмблемой.",
+              "branchCue": "Робин передаёт Бэтмену лист с эмблемой.",
+              "staging": {
+                "kind": "revealNote",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              },
+              "at": 190
+            },
+            {
+              "choiceId": "c04",
+              "optionId": "b",
+              "visual": "Робин прячет лист и отводит взгляд.",
+              "branchCue": "Робин прячет лист и отводит взгляд.",
+              "staging": {
+                "kind": "hideNote",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              },
+              "at": 190
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d02_01",
+          "at": 102,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Смотри под ноги. Скользко."
+        },
+        {
+          "id": "d02_02",
+          "at": 108,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Машины погони близко."
+        },
+        {
+          "id": "d02_03",
+          "at": 126,
+          "duration": 4,
+          "speaker": "B",
+          "text": "У зонта настроение хуже моего."
+        },
+        {
+          "id": "d02_04",
+          "at": 130,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Оставь зонт."
+        },
+        {
+          "id": "d02_05",
+          "at": 142,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Киоск пуст. Пойдём дальше."
+        },
+        {
+          "id": "d02_06",
+          "at": 156,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Держись возле меня."
+        },
+        {
+          "id": "d02_07",
+          "at": 162,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Даже плюшевый маяк знает маршрут."
+        },
+        {
+          "id": "d02_08",
+          "at": 169,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Эмблема Меридиана. Узнаю её."
+        },
+        {
+          "id": "d02_09",
+          "at": 174,
+          "duration": 4,
+          "speaker": "B",
+          "text": "На складе есть ответ."
+        },
+        {
+          "id": "d02_10",
+          "at": 191,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Дверь впереди. Пойдём."
+        },
+        {
+          "id": "d02_11",
+          "at": 196,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Успели. Но это ещё не конец."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c03",
+          "at": 114,
+          "deadline": 124,
+          "owner": "A",
+          "prompt": "Преследователь рядом с прохожим. Как завершить схватку?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Пощадить и защитить прохожего",
+              "summary": "Бэтмен не допускает смертельного исхода.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "Бэтмен выводит прохожего из опасного места, преступник остаётся жив.",
+              "staging": {
+                "kind": "assistCivilian",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "none"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Оставить преступника погибать",
+              "summary": "Вымышленная схватка заканчивается необратимо.",
+              "effects": {
+                "trust": -2,
+                "injuryA": 0,
+                "injuryB": 1,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "Преследователь падает и больше не поднимается; Бэтмен уводит Робина.",
+              "staging": {
+                "kind": "withdraw",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            }
+          ],
+          "default": "a"
+        },
+        {
+          "id": "c04",
+          "at": 180,
+          "deadline": 190,
+          "owner": "B",
+          "prompt": "Ты узнал эмблему. Рассказать Бэтмену о связи с прошлым?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Показать лист",
+              "summary": "Откровенность укрепляет доверие.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 1
+              },
+              "branchCue": "Робин передаёт Бэтмену лист с эмблемой.",
+              "staging": {
+                "kind": "revealNote",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Пока скрыть лист",
+              "summary": "Робин не раскрывает свою догадку.",
+              "effects": {
+                "trust": -2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 0
+              },
+              "branchCue": "Робин прячет лист и отводит взгляд.",
+              "staging": {
+                "kind": "hideNote",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              }
+            }
+          ],
+          "default": "a"
+        }
+      ]
+    },
+    {
+      "id": "sc03",
+      "location": "warehouse",
+      "start": 200,
+      "end": 300,
+      "title": "03 · Склад молчания",
+      "cast": {
+        "enemy1": {
+          "id": "warehouse-criminal-1",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy2": {
+          "id": "warehouse-criminal-2",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy3": {
+          "id": "villain-joker",
+          "adult": true,
+          "type": "criminal",
+          "description": "Джокер",
+          "cameo": {
+            "id": "villain-joker",
+            "name": "Джокер",
+            "universe": "DC",
+            "style": "joker",
+            "appearance": "зелёные волосы, фиолетовое пальто",
+            "beatId": "b20",
+            "revealAt": 237.2
+          }
+        },
+        "civilian": {
+          "id": "warehouse-civilian",
+          "adult": true,
+          "type": "civilian",
+          "description": "Взрослый свидетель"
+        },
+        "A": {
+          "id": "hero-batman",
+          "adult": true,
+          "type": "hero"
+        },
+        "B": {
+          "id": "hero-robin-adult",
+          "adult": true,
+          "ageMinimum": 25,
+          "type": "hero"
+        }
+      },
+      "beats": [
+        {
+          "id": "b17",
+          "at": 200,
+          "end": 212,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "На складе бегут тени конвейеров, облака пыли и редкие искры. Герои спускаются с площадки.",
+          "action": "На складе бегут тени конвейеров, облака пыли и редкие искры. Герои спускаются с площадки.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c04",
+              "optionId": "a",
+              "visual": "Робин передаёт Бэтмену лист с эмблемой.",
+              "branchCue": "Робин передаёт Бэтмену лист с эмблемой.",
+              "staging": {
+                "kind": "revealNote",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              }
+            },
+            {
+              "choiceId": "c04",
+              "optionId": "b",
+              "visual": "Робин прячет лист и отводит взгляд.",
+              "branchCue": "Робин прячет лист и отводит взгляд.",
+              "staging": {
+                "kind": "hideNote",
+                "actor": "B",
+                "target": "A",
+                "prop": "journal"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b18",
+          "at": 212,
+          "end": 225,
+          "type": "rescue",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "У палеты взрослый рабочий Лёша с повязкой и листом журнала. Бэтмен останавливается, Робин удерживает футляр.",
+          "action": "У палеты взрослый рабочий Лёша с повязкой и листом журнала. Бэтмен останавливается, Робин удерживает футляр.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c05",
+              "optionId": "a",
+              "visual": "Бэтмен принимает журнал из рук рабочего.",
+              "branchCue": "Бэтмен принимает журнал из рук рабочего.",
+              "staging": {
+                "kind": "takeDocument",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "journal"
+              },
+              "at": 224
+            },
+            {
+              "choiceId": "c05",
+              "optionId": "b",
+              "visual": "Бэтмен помогает рабочему встать.",
+              "branchCue": "Бэтмен помогает рабочему встать.",
+              "staging": {
+                "kind": "protectCivilian",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "none"
+              },
+              "at": 224
+            }
+          ]
+        },
+        {
+          "id": "b19",
+          "at": 225,
+          "end": 233,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Из открытой коробки высыпается пачка бумаги. Робин пытается поймать лист шутливым движением.",
+          "action": "Из открытой коробки высыпается пачка бумаги. Робин пытается поймать лист шутливым движением.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ],
+          "branch": [
+            {
+              "choiceId": "c05",
+              "optionId": "a",
+              "visual": "Бэтмен принимает журнал из рук рабочего.",
+              "branchCue": "Бэтмен принимает журнал из рук рабочего.",
+              "staging": {
+                "kind": "takeDocument",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "journal"
+              }
+            },
+            {
+              "choiceId": "c05",
+              "optionId": "b",
+              "visual": "Бэтмен помогает рабочему встать.",
+              "branchCue": "Бэтмен помогает рабочему встать.",
+              "staging": {
+                "kind": "protectCivilian",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b20",
+          "at": 233,
+          "end": 248,
+          "type": "clash",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Гул, театральные искры. Из тени выходит Джокер в фиолетовом пальто. Начинается постановочная схватка.",
+          "action": "Гул, театральные искры. Из тени выходит Джокер в фиолетовом пальто. Начинается постановочная схватка.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "cameo": {
+            "actor": "enemy3",
+            "style": "joker",
+            "revealAt": 237.2
+          },
+          "casualties": [
+            {
+              "id": "f04",
+              "target": "enemy1",
+              "actor": "enemy1",
+              "source": "enemy2",
+              "identity": "warehouse-criminal-1",
+              "at": 239.8,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b21",
+          "at": 248,
+          "end": 261,
+          "type": "impact",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Картонные коробки разваливаются. Робин теряет равновесие, Бэтмен подхватывает футляр.",
+          "action": "Картонные коробки разваливаются. Робин теряет равновесие, Бэтмен подхватывает футляр.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ]
+        },
+        {
+          "id": "b22",
+          "at": 261,
+          "end": 268,
+          "type": "humor",
+          "focus": "A",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Пустой картонный рукав прилипает к ноге Бэтмена. Робин сбрасывает его.",
+          "action": "Пустой картонный рукав прилипает к ноге Бэтмена. Робин сбрасывает его.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ]
+        },
+        {
+          "id": "b23",
+          "at": 268,
+          "end": 278,
+          "type": "tension",
+          "focus": "A",
+          "category": "serious",
+          "intensity": 0.36,
+          "visual": "Бэтмен видит свою прежнюю отметку об отклонённом предупреждении; герои понимают цену молчания.",
+          "action": "Бэтмен видит свою прежнюю отметку об отклонённом предупреждении; герои понимают цену молчания.",
+          "shotPlan": [
+            "dialogue",
+            "two"
+          ]
+        },
+        {
+          "id": "b24",
+          "at": 278,
+          "end": 300,
+          "type": "escape",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Стеллаж дрожит. Герои спешат в грузовой фургон; Джокер остаётся позади в зависимости от решения.",
+          "action": "Стеллаж дрожит. Герои спешат в грузовой фургон; Джокер остаётся позади в зависимости от решения.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c06",
+              "optionId": "a",
+              "visual": "Робин отступает к Бэтмену; Джокер остаётся жив.",
+              "branchCue": "Робин отступает к Бэтмену; Джокер остаётся жив.",
+              "staging": {
+                "kind": "assistHero",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              },
+              "at": 290
+            },
+            {
+              "choiceId": "c06",
+              "optionId": "b",
+              "visual": "После гибели преступника Робин зажимает след ранения и подхватывает футляр.",
+              "branchCue": "После гибели преступника Робин зажимает след ранения и подхватывает футляр.",
+              "staging": {
+                "kind": "recoverCase",
+                "actor": "B",
+                "target": "A",
+                "prop": "case"
+              },
+              "at": 290,
+              "fatal": {
+                "id": "f10",
+                "target": "enemy3",
+                "actor": "enemy3",
+                "source": "B",
+                "identity": "villain-joker",
+                "at": 292.3,
+                "when": {
+                  "c06": "b"
+                },
+                "cause": "stunt",
+                "blood": true,
+                "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d03_01",
+          "at": 202,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Тихо. Здесь что-то движется."
+        },
+        {
+          "id": "d03_02",
+          "at": 208,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Проверим журнал."
+        },
+        {
+          "id": "d03_03",
+          "at": 226,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Даже бумага меня преследует."
+        },
+        {
+          "id": "d03_04",
+          "at": 230,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Не отвлекайся."
+        },
+        {
+          "id": "d03_05",
+          "at": 242,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Джокер! Вот уж кого не ждали."
+        },
+        {
+          "id": "d03_06",
+          "at": 256,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Не выпускай футляр."
+        },
+        {
+          "id": "d03_07",
+          "at": 262,
+          "duration": 4,
+          "speaker": "B",
+          "text": "У тебя картон на ноге."
+        },
+        {
+          "id": "d03_08",
+          "at": 269,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Я уже видел эту отметку."
+        },
+        {
+          "id": "d03_09",
+          "at": 274,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Значит, мы оба могли предупредить."
+        },
+        {
+          "id": "d03_10",
+          "at": 291,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Фургон впереди. Уходим."
+        },
+        {
+          "id": "d03_11",
+          "at": 296,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Пока есть время исправить ошибку."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c05",
+          "at": 214,
+          "deadline": 224,
+          "owner": "A",
+          "prompt": "Рабочий в опасности, журнал рядом. Что первым?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Забрать важный журнал",
+              "summary": "Бэтмен берёт дополнительное доказательство.",
+              "effects": {
+                "trust": 0,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 2
+              },
+              "branchCue": "Бэтмен принимает журнал из рук рабочего.",
+              "staging": {
+                "kind": "takeDocument",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "journal"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Увести рабочего",
+              "summary": "Бэтмен помогает ему, документ остаётся.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 0
+              },
+              "branchCue": "Бэтмен помогает рабочему встать.",
+              "staging": {
+                "kind": "protectCivilian",
+                "actor": "A",
+                "target": "civilian",
+                "prop": "none"
+              }
+            }
+          ],
+          "default": "a"
+        },
+        {
+          "id": "c06",
+          "at": 280,
+          "deadline": 290,
+          "owner": "B",
+          "prompt": "Джокер преграждает выход. Как завершить постановочную схватку?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Пощадить Джокера",
+              "summary": "Робин сохраняет жизнь противнику.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "Робин отступает к Бэтмену; Джокер остаётся жив.",
+              "staging": {
+                "kind": "assistHero",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Оставить Джокера погибать",
+              "summary": "Противник погибает; Робин ранен.",
+              "effects": {
+                "trust": -2,
+                "injuryA": 0,
+                "injuryB": 1,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "После гибели преступника Робин зажимает след ранения и подхватывает футляр.",
+              "staging": {
+                "kind": "recoverCase",
+                "actor": "B",
+                "target": "A",
+                "prop": "case"
+              }
+            }
+          ],
+          "default": "a"
+        }
+      ]
+    },
+    {
+      "id": "sc04",
+      "location": "road",
+      "start": 300,
+      "end": 520,
+      "title": "04 · На встречной",
+      "cast": {
+        "enemy1": {
+          "id": "road-criminal-1",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy2": {
+          "id": "road-criminal-2",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy3": {
+          "id": "road-criminal-3",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "civilian": {
+          "id": "villain-green-giant",
+          "adult": true,
+          "type": "civilian",
+          "description": "Халк",
+          "cameo": {
+            "id": "villain-green-giant",
+            "name": "Халк",
+            "universe": "Marvel",
+            "style": "green-giant",
+            "appearance": "крупный взрослый зелёный гигант, тёмные брюки, оригинальная стилизованная внешность",
+            "beatId": "b56",
+            "revealAt": 438.4
+          }
+        },
+        "A": {
+          "id": "hero-batman",
+          "adult": true,
+          "type": "hero"
+        },
+        "B": {
+          "id": "hero-robin-adult",
+          "adult": true,
+          "ageMinimum": 25,
+          "type": "hero"
+        }
+      },
+      "beats": [
+        {
+          "id": "b25",
+          "at": 300,
+          "end": 312,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Дорога над водой. Камера показывает изношенный белый фургон и фары погони. Бэтмен за рулём, Робин держит футляр.",
+          "action": "Дорога над водой. Камера показывает изношенный белый фургон и фары погони. Бэтмен за рулём, Робин держит футляр.",
+          "shotPlan": [
+            "vehicleWide",
+            "vehicleTrack",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "van",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle",
+          "branch": [
+            {
+              "choiceId": "c06",
+              "optionId": "a",
+              "visual": "Робин отступает к Бэтмену; Джокер остаётся жив.",
+              "branchCue": "Робин отступает к Бэтмену; Джокер остаётся жив.",
+              "staging": {
+                "kind": "assistHero",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              }
+            },
+            {
+              "choiceId": "c06",
+              "optionId": "b",
+              "visual": "После гибели преступника Робин зажимает след ранения и подхватывает футляр.",
+              "branchCue": "После гибели преступника Робин зажимает след ранения и подхватывает футляр.",
+              "staging": {
+                "kind": "recoverCase",
+                "actor": "B",
+                "target": "A",
+                "prop": "case"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b26",
+          "at": 312,
+          "end": 325,
+          "type": "impact",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Два автомобиля сталкиваются на мокрой дороге. Кабина качается, переднее стекло покрывается театральной сеткой трещин.",
+          "action": "Два автомобиля сталкиваются на мокрой дороге. Кабина качается, переднее стекло покрывается театральной сеткой трещин.",
+          "shotPlan": [
+            "vehicleCabin",
+            "vehicleWide",
+            "vehicleTrack"
+          ],
+          "vehicle": {
+            "kind": "van",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle",
+          "branch": [
+            {
+              "choiceId": "c07",
+              "optionId": "a",
+              "visual": "Бэтмен смещается к Робину, стекло вспыхивает бликом, Бэтмен морщится от боли.",
+              "branchCue": "Бэтмен смещается к Робину, стекло вспыхивает бликом, Бэтмен морщится от боли.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              },
+              "at": 324
+            },
+            {
+              "choiceId": "c07",
+              "optionId": "b",
+              "visual": "Герои удерживаются на сиденьях вместе, Бэтмен выпрямляется, Робин кивает.",
+              "branchCue": "Герои удерживаются на сиденьях вместе, Бэтмен выпрямляется, Робин кивает.",
+              "staging": {
+                "kind": "bracePair",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              },
+              "at": 324
+            }
+          ]
+        },
+        {
+          "id": "b27",
+          "at": 325,
+          "end": 333,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Игрушечный буй раскачивается в зеркале; на панели оживает надпись «СЭКОНОМЛЕНО ТОПЛИВА: 0».",
+          "action": "Игрушечный буй раскачивается в зеркале; на панели оживает надпись «СЭКОНОМЛЕНО ТОПЛИВА: 0».",
+          "shotPlan": [
+            "vehicleCabin",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "van",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "branch": [
+            {
+              "choiceId": "c07",
+              "optionId": "a",
+              "visual": "Бэтмен смещается к Робину, стекло вспыхивает бликом, Бэтмен морщится от боли.",
+              "branchCue": "Бэтмен смещается к Робину, стекло вспыхивает бликом, Бэтмен морщится от боли.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            },
+            {
+              "choiceId": "c07",
+              "optionId": "b",
+              "visual": "Герои удерживаются на сиденьях вместе, Бэтмен выпрямляется, Робин кивает.",
+              "branchCue": "Герои удерживаются на сиденьях вместе, Бэтмен выпрямляется, Робин кивает.",
+              "staging": {
+                "kind": "bracePair",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b28",
+          "at": 333,
+          "end": 348,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Машины меняют положение в кадре, тянутся длинные отражения фар. Фургон клонится, затем выравнивается.",
+          "action": "Машины меняют положение в кадре, тянутся длинные отражения фар. Фургон клонится, затем выравнивается.",
+          "shotPlan": [
+            "vehicleTrack",
+            "vehicleWide",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "van",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle",
+          "casualties": [
+            {
+              "id": "f05",
+              "target": "enemy2",
+              "actor": "enemy2",
+              "source": null,
+              "identity": "road-criminal-2",
+              "at": 346.2,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b49",
+          "at": 348,
+          "end": 360,
+          "type": "escape",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.84,
+          "visual": "Повреждённый фургон останавливается. Герои выбираются к ожидающему их чёрному Бэтмобилю; на корпусе вспыхивают жёлтые габариты.",
+          "action": "Повреждённый фургон останавливается. Герои выбираются к ожидающему их чёрному Бэтмобилю; на корпусе вспыхивают жёлтые габариты.",
+          "shotPlan": [
+            "vehicleWide",
+            "vehicleTrack",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "transfer"
+          },
+          "effect": "vehicle"
+        },
+        {
+          "id": "b50",
+          "at": 360,
+          "end": 372,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.93,
+          "visual": "Бэтмобиль движется по мокрой набережной. Бэтмен за рулём, Робин прижимает жёлтый футляр.",
+          "action": "Бэтмобиль движется по мокрой набережной. Бэтмен за рулём, Робин прижимает жёлтый футляр.",
+          "shotPlan": [
+            "vehicleWide",
+            "vehicleTrack",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle"
+        },
+        {
+          "id": "b51",
+          "at": 372,
+          "end": 384,
+          "type": "escape",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.95,
+          "visual": "В отражениях асфальта вспыхивают огни погони. Бэтмобиль качается и снова выравнивается.",
+          "action": "В отражениях асфальта вспыхивают огни погони. Бэтмобиль качается и снова выравнивается.",
+          "shotPlan": [
+            "vehicleWide",
+            "vehicleTrack",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle"
+        },
+        {
+          "id": "b52",
+          "at": 384,
+          "end": 392,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.49,
+          "visual": "Робин показывает Бэтмену промокшую ладонь. Бэтмен невозмутимо смотрит вперёд.",
+          "action": "Робин показывает Бэтмену промокшую ладонь. Бэтмен невозмутимо смотрит вперёд.",
+          "shotPlan": [
+            "vehicleWide",
+            "vehicleTrack",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          }
+        },
+        {
+          "id": "b53",
+          "at": 392,
+          "end": 412,
+          "type": "escape",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.86,
+          "visual": "Узкий проход у закрытой платформы. Бэтмобиль останавливается; Бэтмен садится на Бэт-скутер, Робин встаёт на Бэт-гироскутер. Машина встретит их дальше.",
+          "action": "Узкий проход у закрытой платформы. Бэтмобиль останавливается; Бэтмен садится на Бэт-скутер, Робин встаёт на Бэт-гироскутер. Машина встретит их дальше.",
+          "shotPlan": [
+            "vehicleWide",
+            "vehicleTrack",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "deploy"
+          },
+          "effect": "vehicle"
+        },
+        {
+          "id": "b54",
+          "at": 412,
+          "end": 424,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Бэтмен на Бэт-скутере и Робин на Бэт-гироскутере движутся рядом. Плащи дрожат, Робин удерживает футляр.",
+          "action": "Бэтмен на Бэт-скутере и Робин на Бэт-гироскутере движутся рядом. Плащи дрожат, Робин удерживает футляр.",
+          "shotPlan": [
+            "vehicleTrack",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "micro",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle"
+        },
+        {
+          "id": "b55",
+          "at": 424,
+          "end": 434,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.51,
+          "visual": "Робин бросает взгляд на Бэт-скутер, смешно вытягивает плечи и восстанавливает равновесие.",
+          "action": "Робин бросает взгляд на Бэт-скутер, смешно вытягивает плечи и восстанавливает равновесие.",
+          "shotPlan": [
+            "vehicleTrack",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "micro",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          }
+        },
+        {
+          "id": "b56",
+          "at": 434,
+          "end": 448,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.93,
+          "visual": "Впереди мерцает свет у платформы. Из тени неожиданно появляется зелёный гигант; он придерживает перекошенную створку заграждения, давая героям продолжить путь. Бэт-скутер и Бэт-гироскутер проходят рядом.",
+          "action": "Впереди мерцает свет у платформы. Из тени неожиданно появляется зелёный гигант; он придерживает перекошенную створку заграждения, давая героям продолжить путь. Бэт-скутер и Бэт-гироскутер проходят рядом.",
+          "shotPlan": [
+            "vehicleTrack",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "micro",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle",
+          "cameo": {
+            "actor": "civilian",
+            "style": "green-giant",
+            "revealAt": 438.4
+          }
+        },
+        {
+          "id": "b57",
+          "at": 448,
+          "end": 456,
+          "type": "escape",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.86,
+          "visual": "В луче фонаря виден знакомый Бэтмобиль. Герои замедляются рядом с машиной, плащи оседают.",
+          "action": "В луче фонаря виден знакомый Бэтмобиль. Герои замедляются рядом с машиной, плащи оседают.",
+          "shotPlan": [
+            "vehicleTrack",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "micro",
+            "driver": "A",
+            "rider": "B",
+            "phase": "regroup"
+          },
+          "effect": "vehicle"
+        },
+        {
+          "id": "b58",
+          "at": 456,
+          "end": 468,
+          "type": "tension",
+          "focus": "both",
+          "category": "serious",
+          "intensity": 0.38,
+          "visual": "Герои заканчивают поездку на компактном транспорте и возвращаются в Бэтмобиль. Робин проверяет запечатанный футляр.",
+          "action": "Герои заканчивают поездку на компактном транспорте и возвращаются в Бэтмобиль. Робин проверяет запечатанный футляр.",
+          "shotPlan": [
+            "vehicleWide",
+            "vehicleTrack",
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "regroup"
+          }
+        },
+        {
+          "id": "b29",
+          "at": 468,
+          "end": 481,
+          "type": "escape",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Бэтмобиль движется по длинной набережной; вдали виден тёмный силуэт старого вокзала.",
+          "action": "Бэтмобиль движется по длинной набережной; вдали виден тёмный силуэт старого вокзала.",
+          "shotPlan": [
+            "vehicleTrack",
+            "vehicleCabin",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "vehicle"
+        },
+        {
+          "id": "b30",
+          "at": 481,
+          "end": 488,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Робин замечает мигающее предупреждение «ЗАКРОЙТЕ ДВЕРЬ». Бэтмен коротко косится на него.",
+          "action": "Робин замечает мигающее предупреждение «ЗАКРОЙТЕ ДВЕРЬ». Бэтмен коротко косится на него.",
+          "shotPlan": [
+            "vehicleCabin"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          }
+        },
+        {
+          "id": "b31",
+          "at": 488,
+          "end": 498,
+          "type": "tension",
+          "focus": "both",
+          "category": "serious",
+          "intensity": 0.36,
+          "visual": "Лица героев освещают фонари. Робин дважды проверяет целый маленький носитель: оригинал в футляре, резерв рядом.",
+          "action": "Лица героев освещают фонари. Робин дважды проверяет целый маленький носитель: оригинал в футляре, резерв рядом.",
+          "shotPlan": [
+            "vehicleCabin",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "handoff"
+        },
+        {
+          "id": "b32",
+          "at": 498,
+          "end": 520,
+          "type": "exchange",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Фары сближаются; Робин держит резервный носитель, экран камеры загорается. Бэтмобиль въезжает в терминал.",
+          "action": "Фары сближаются; Робин держит резервный носитель, экран камеры загорается. Бэтмобиль въезжает в терминал.",
+          "shotPlan": [
+            "vehicleCabin",
+            "vehicleTrack",
+            "vehicleWide"
+          ],
+          "vehicle": {
+            "kind": "batmobile",
+            "driver": "A",
+            "rider": "B",
+            "phase": "drive"
+          },
+          "effect": "handoff",
+          "branch": [
+            {
+              "choiceId": "c08",
+              "optionId": "a",
+              "visual": "Экран показывает зелёный условный символ полученной копии.",
+              "branchCue": "Экран показывает зелёный условный символ полученной копии.",
+              "staging": {
+                "kind": "signalBackup",
+                "actor": "B",
+                "target": "A",
+                "prop": "backup"
+              },
+              "at": 510
+            },
+            {
+              "choiceId": "c08",
+              "optionId": "b",
+              "visual": "Робин убирает маленький носитель в футляр; экран темнеет.",
+              "branchCue": "Робин убирает маленький носитель в футляр; экран темнеет.",
+              "staging": {
+                "kind": "stowBackup",
+                "actor": "B",
+                "target": "A",
+                "prop": "backup"
+              },
+              "at": 510
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d04_01",
+          "at": 302,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Держись. Машины погони рядом."
+        },
+        {
+          "id": "d04_02",
+          "at": 308,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Угу. Вижу их даже без зеркала."
+        },
+        {
+          "id": "d04_03",
+          "at": 326,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Ноль экономии. Бэтмобиль бы возмутился."
+        },
+        {
+          "id": "d04_04",
+          "at": 330,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Сначала выживем. Потом экономия."
+        },
+        {
+          "id": "d04_05",
+          "at": 342,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Снова фары! Они рядом!"
+        },
+        {
+          "id": "d04_12",
+          "at": 350,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Сюда. Бэтмобиль ждёт нас."
+        },
+        {
+          "id": "d04_13",
+          "at": 355,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Наконец-то! Я уже скучал."
+        },
+        {
+          "id": "d04_14",
+          "at": 365,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Футляр при тебе?"
+        },
+        {
+          "id": "d04_15",
+          "at": 369,
+          "duration": 3,
+          "speaker": "B",
+          "text": "При мне. Даже не моргнул."
+        },
+        {
+          "id": "d04_16",
+          "at": 379,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Неплохо бы перестать подпрыгивать."
+        },
+        {
+          "id": "d04_17",
+          "at": 385,
+          "duration": 3,
+          "speaker": "B",
+          "text": "Подогрев сидений есть?"
+        },
+        {
+          "id": "d04_18",
+          "at": 389,
+          "duration": 3,
+          "speaker": "A",
+          "text": "У тебя плащ."
+        },
+        {
+          "id": "d04_19",
+          "at": 398,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Дальше тесно. Берём самокаты."
+        },
+        {
+          "id": "d04_20",
+          "at": 404,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Гироскутер мой? Серьёзно?"
+        },
+        {
+          "id": "d04_21",
+          "at": 414,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Бэт-гироскутер! Теперь я в тренде."
+        },
+        {
+          "id": "d04_22",
+          "at": 425,
+          "duration": 4,
+          "speaker": "B",
+          "text": "У бэт-скутера есть поворотники?"
+        },
+        {
+          "id": "d04_23",
+          "at": 430,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Смотри вперёд."
+        },
+        {
+          "id": "d04_24",
+          "at": 443,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Я рядом. Не тормози из-за меня."
+        },
+        {
+          "id": "d04_25",
+          "at": 449,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Вижу. Машина ждёт впереди."
+        },
+        {
+          "id": "d04_26",
+          "at": 459,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Думал, что потеряю футляр."
+        },
+        {
+          "id": "d04_27",
+          "at": 464,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Не потеряешь. Он под нашей защитой."
+        },
+        {
+          "id": "d04_06",
+          "at": 476,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Терминал впереди. Держи футляр."
+        },
+        {
+          "id": "d04_07",
+          "at": 482,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Дверь открыта. Спасибо, машина."
+        },
+        {
+          "id": "d04_08",
+          "at": 489,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Резерв сохранён. Оригинал цел."
+        },
+        {
+          "id": "d04_09",
+          "at": 494,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Утром запись должна быть у людей."
+        },
+        {
+          "id": "d04_10",
+          "at": 511,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Приехали. На выход."
+        },
+        {
+          "id": "d04_11",
+          "at": 516,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Экстренная посадка без билета."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c07",
+          "at": 314,
+          "deadline": 324,
+          "owner": "A",
+          "prompt": "Фургон резко качнуло. Кому принять удар?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Защитить Робина",
+              "summary": "Бэтмен рискует собой, чтобы друг не пострадал ещё сильнее.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 1,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "Бэтмен смещается к Робину, стекло вспыхивает бликом, Бэтмен морщится от боли.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Положиться на Робина",
+              "summary": "Они удерживают друг друга; Бэтмен бережёт силы для финала.",
+              "effects": {
+                "trust": 0,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 0
+              },
+              "branchCue": "Герои удерживаются на сиденьях вместе, Бэтмен выпрямляется, Робин кивает.",
+              "staging": {
+                "kind": "bracePair",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            }
+          ],
+          "default": "b"
+        },
+        {
+          "id": "c08",
+          "at": 500,
+          "deadline": 510,
+          "owner": "B",
+          "prompt": "Резервная запись пока цела. Послать копию тем, кто ждёт?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Отправить копию",
+              "summary": "Появится резерв у редакции даже при потере футляра.",
+              "effects": {
+                "trust": 0,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 2
+              },
+              "branchCue": "Экран показывает зелёный условный символ полученной копии.",
+              "staging": {
+                "kind": "signalBackup",
+                "actor": "B",
+                "target": "A",
+                "prop": "backup"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Оставить всё при себе",
+              "summary": "Носитель остаётся у Робина.",
+              "effects": {
+                "trust": 0,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 0
+              },
+              "branchCue": "Робин убирает маленький носитель в футляр; экран темнеет.",
+              "staging": {
+                "kind": "stowBackup",
+                "actor": "B",
+                "target": "A",
+                "prop": "backup"
+              }
+            }
+          ],
+          "default": "a"
+        }
+      ]
+    },
+    {
+      "id": "sc05",
+      "location": "terminal",
+      "start": 520,
+      "end": 620,
+      "title": "05 · Последний рейс",
+      "cast": {
+        "enemy1": {
+          "id": "villain-twoface",
+          "adult": true,
+          "type": "criminal",
+          "description": "Двуликий",
+          "cameo": {
+            "id": "villain-twoface",
+            "name": "Двуликий",
+            "universe": "DC",
+            "style": "twoface",
+            "appearance": "двуцветный костюм и лицо",
+            "beatId": "b37",
+            "revealAt": 572.2
+          }
+        },
+        "enemy2": {
+          "id": "terminal-criminal-2",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy3": {
+          "id": "terminal-criminal-3",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "civilian": {
+          "id": "terminal-civilian",
+          "adult": true,
+          "type": "civilian",
+          "description": "Взрослый свидетель"
+        },
+        "A": {
+          "id": "hero-batman",
+          "adult": true,
+          "type": "hero"
+        },
+        "B": {
+          "id": "hero-robin-adult",
+          "adult": true,
+          "ageMinimum": 25,
+          "type": "hero"
+        }
+      },
+      "beats": [
+        {
+          "id": "b33",
+          "at": 520,
+          "end": 532,
+          "type": "escape",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Старый терминал последнего рейса. Бэтмобиль останавливается у платформы, герои выходят на настил.",
+          "action": "Старый терминал последнего рейса. Бэтмобиль останавливается у платформы, герои выходят на настил.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c08",
+              "optionId": "a",
+              "visual": "Экран показывает зелёный условный символ полученной копии.",
+              "branchCue": "Экран показывает зелёный условный символ полученной копии.",
+              "staging": {
+                "kind": "signalBackup",
+                "actor": "B",
+                "target": "A",
+                "prop": "backup"
+              }
+            },
+            {
+              "choiceId": "c08",
+              "optionId": "b",
+              "visual": "Робин убирает маленький носитель в футляр; экран темнеет.",
+              "branchCue": "Робин убирает маленький носитель в футляр; экран темнеет.",
+              "staging": {
+                "kind": "stowBackup",
+                "actor": "B",
+                "target": "A",
+                "prop": "backup"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b34",
+          "at": 532,
+          "end": 545,
+          "type": "clash",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "В глубине зала театральные вспышки; герои уклоняются и отражают нападение.",
+          "action": "В глубине зала театральные вспышки; герои уклоняются и отражают нападение.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c09",
+              "optionId": "a",
+              "visual": "Бэтмен показывает Робину запись об ошибке.",
+              "branchCue": "Бэтмен показывает Робину запись об ошибке.",
+              "staging": {
+                "kind": "revealNote",
+                "actor": "A",
+                "target": "B",
+                "prop": "journal"
+              },
+              "at": 544
+            },
+            {
+              "choiceId": "c09",
+              "optionId": "b",
+              "visual": "Бэтмен прижимает лист к себе и отводит взгляд.",
+              "branchCue": "Бэтмен прижимает лист к себе и отводит взгляд.",
+              "staging": {
+                "kind": "hideNote",
+                "actor": "A",
+                "target": "B",
+                "prop": "journal"
+              },
+              "at": 544
+            }
+          ]
+        },
+        {
+          "id": "b35",
+          "at": 545,
+          "end": 553,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Старое табло щёлкает, показывает «РЕЙС ОТМЕНЁН» и нелепое солнце. За стеклом ливень.",
+          "action": "Старое табло щёлкает, показывает «РЕЙС ОТМЕНЁН» и нелепое солнце. За стеклом ливень.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ],
+          "branch": [
+            {
+              "choiceId": "c09",
+              "optionId": "a",
+              "visual": "Бэтмен показывает Робину запись об ошибке.",
+              "branchCue": "Бэтмен показывает Робину запись об ошибке.",
+              "staging": {
+                "kind": "revealNote",
+                "actor": "A",
+                "target": "B",
+                "prop": "journal"
+              }
+            },
+            {
+              "choiceId": "c09",
+              "optionId": "b",
+              "visual": "Бэтмен прижимает лист к себе и отводит взгляд.",
+              "branchCue": "Бэтмен прижимает лист к себе и отводит взгляд.",
+              "staging": {
+                "kind": "hideNote",
+                "actor": "A",
+                "target": "B",
+                "prop": "journal"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b36",
+          "at": 553,
+          "end": 568,
+          "type": "cover",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "На пустом переходе вспыхивают яркие точки, плакат падает. Герои остаются рядом.",
+          "action": "На пустом переходе вспыхивают яркие точки, плакат падает. Герои остаются рядом.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "casualties": [
+            {
+              "id": "f06",
+              "target": "enemy2",
+              "actor": "enemy2",
+              "source": "enemy3",
+              "identity": "terminal-criminal-2",
+              "at": 561.5,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b37",
+          "at": 568,
+          "end": 581,
+          "type": "impact",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Глухой удар. Двуликий в контрастном двуцветном костюме оказывается у кромки развалившейся площадки.",
+          "action": "Глухой удар. Двуликий в контрастном двуцветном костюме оказывается у кромки развалившейся площадки.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "cameo": {
+            "actor": "enemy1",
+            "style": "twoface",
+            "revealAt": 572.2
+          }
+        },
+        {
+          "id": "b38",
+          "at": 581,
+          "end": 588,
+          "type": "humor",
+          "focus": "A",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Автомат объявлений показывает несуразно торжественные пиктограммы. Робин раздражённо машет ему.",
+          "action": "Автомат объявлений показывает несуразно торжественные пиктограммы. Робин раздражённо машет ему.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ]
+        },
+        {
+          "id": "b39",
+          "at": 588,
+          "end": 598,
+          "type": "reveal",
+          "focus": "both",
+          "category": "serious",
+          "intensity": 0.36,
+          "visual": "В отражении разбитого стекла Робин видит того самого человека, чьё лицо было на записи.",
+          "action": "В отражении разбитого стекла Робин видит того самого человека, чьё лицо было на записи.",
+          "shotPlan": [
+            "dialogue",
+            "two"
+          ]
+        },
+        {
+          "id": "b40",
+          "at": 598,
+          "end": 620,
+          "type": "rescue",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Площадка дрожит. Робин решает судьбу человека у края; Бэтмен рядом, футляр у героев.",
+          "action": "Площадка дрожит. Робин решает судьбу человека у края; Бэтмен рядом, футляр у героев.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c10",
+              "optionId": "a",
+              "visual": "Робин помогает Двуликому подняться.",
+              "branchCue": "Робин помогает Двуликому подняться.",
+              "staging": {
+                "kind": "assistEnemy",
+                "actor": "B",
+                "target": "enemy1",
+                "prop": "none"
+              },
+              "at": 610
+            },
+            {
+              "choiceId": "c10",
+              "optionId": "b",
+              "visual": "Робин отступает; противник падает и остаётся неподвижен.",
+              "branchCue": "Робин отступает; противник падает и остаётся неподвижен.",
+              "staging": {
+                "kind": "withdraw",
+                "actor": "B",
+                "target": "enemy1",
+                "prop": "none"
+              },
+              "at": 610,
+              "fatal": {
+                "id": "f11",
+                "target": "enemy1",
+                "actor": "enemy1",
+                "source": null,
+                "identity": "villain-twoface",
+                "at": 611.6,
+                "when": {
+                  "c10": "b"
+                },
+                "cause": "story",
+                "blood": true,
+                "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d05_01",
+          "at": 522,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Старый терминал. Редакция ждёт."
+        },
+        {
+          "id": "d05_02",
+          "at": 528,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Здесь нас уже заметили."
+        },
+        {
+          "id": "d05_03",
+          "at": 546,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Рейс отменён. Спасибо за прогноз."
+        },
+        {
+          "id": "d05_04",
+          "at": 550,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Смотри на переход."
+        },
+        {
+          "id": "d05_05",
+          "at": 562,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Идут по залу!"
+        },
+        {
+          "id": "d05_06",
+          "at": 576,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Двуликий. Это он."
+        },
+        {
+          "id": "d05_07",
+          "at": 582,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Даже объявление звучит торжественно."
+        },
+        {
+          "id": "d05_08",
+          "at": 589,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Его лицо было на записи."
+        },
+        {
+          "id": "d05_09",
+          "at": 594,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Я не хочу повторить их ошибку."
+        },
+        {
+          "id": "d05_10",
+          "at": 611,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Лестница открыта. Скорее."
+        },
+        {
+          "id": "d05_11",
+          "at": 616,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Наверх. Нельзя опоздать."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c09",
+          "at": 534,
+          "deadline": 544,
+          "owner": "A",
+          "prompt": "В журнале твоя прежняя отметка. Признаться Робину?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Показать запись",
+              "summary": "Бэтмен признаёт, что мог предупредить аварию.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 1
+              },
+              "branchCue": "Бэтмен показывает Робину запись об ошибке.",
+              "staging": {
+                "kind": "revealNote",
+                "actor": "A",
+                "target": "B",
+                "prop": "journal"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Скрыть запись",
+              "summary": "Он сохраняет тайну, рискуя доверием.",
+              "effects": {
+                "trust": -2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 0
+              },
+              "branchCue": "Бэтмен прижимает лист к себе и отводит взгляд.",
+              "staging": {
+                "kind": "hideNote",
+                "actor": "A",
+                "target": "B",
+                "prop": "journal"
+              }
+            }
+          ],
+          "default": "a"
+        },
+        {
+          "id": "c10",
+          "at": 600,
+          "deadline": 610,
+          "owner": "B",
+          "prompt": "Двуликий у края разрушенной площадки. Помочь?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Пощадить и спасти",
+              "summary": "Робин протягивает руку противнику.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 1
+              },
+              "branchCue": "Робин помогает Двуликому подняться.",
+              "staging": {
+                "kind": "assistEnemy",
+                "actor": "B",
+                "target": "enemy1",
+                "prop": "none"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Оставить Двуликого погибать",
+              "summary": "Площадка рушится; противник не выживает.",
+              "effects": {
+                "trust": -2,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 0
+              },
+              "branchCue": "Робин отступает; противник падает и остаётся неподвижен.",
+              "staging": {
+                "kind": "withdraw",
+                "actor": "B",
+                "target": "enemy1",
+                "prop": "none"
+              }
+            }
+          ],
+          "default": "a"
+        }
+      ]
+    },
+    {
+      "id": "sc06",
+      "location": "roof",
+      "start": 620,
+      "end": 720,
+      "title": "06 · До рассвета",
+      "cast": {
+        "enemy1": {
+          "id": "roof-criminal-1",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy2": {
+          "id": "roof-criminal-2",
+          "adult": true,
+          "type": "criminal",
+          "description": "Взрослый преследователь"
+        },
+        "enemy3": {
+          "id": "villain-green-goblin",
+          "adult": true,
+          "type": "criminal",
+          "description": "Зелёный Гоблин",
+          "cameo": {
+            "id": "villain-green-goblin",
+            "name": "Зелёный Гоблин",
+            "universe": "Marvel",
+            "style": "green-goblin",
+            "appearance": "угловатая зелёная маска",
+            "beatId": "b44",
+            "revealAt": 657.2
+          }
+        },
+        "civilian": {
+          "id": "roof-civilian",
+          "adult": true,
+          "type": "civilian",
+          "description": "Взрослый свидетель"
+        },
+        "A": {
+          "id": "hero-batman",
+          "adult": true,
+          "type": "hero"
+        },
+        "B": {
+          "id": "hero-robin-adult",
+          "adult": true,
+          "ageMinimum": 25,
+          "type": "hero"
+        }
+      },
+      "beats": [
+        {
+          "id": "b41",
+          "at": 620,
+          "end": 632,
+          "type": "pursuit",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Крыша терминала и мокрые световые панели. Внизу Готэм, ветер гонит дождь и развевает плащи.",
+          "action": "Крыша терминала и мокрые световые панели. Внизу Готэм, ветер гонит дождь и развевает плащи.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c10",
+              "optionId": "a",
+              "visual": "Робин помогает Двуликому подняться.",
+              "branchCue": "Робин помогает Двуликому подняться.",
+              "staging": {
+                "kind": "assistEnemy",
+                "actor": "B",
+                "target": "enemy1",
+                "prop": "none"
+              }
+            },
+            {
+              "choiceId": "c10",
+              "optionId": "b",
+              "visual": "Робин отступает; противник падает и остаётся неподвижен.",
+              "branchCue": "Робин отступает; противник падает и остаётся неподвижен.",
+              "staging": {
+                "kind": "withdraw",
+                "actor": "B",
+                "target": "enemy1",
+                "prop": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b42",
+          "at": 632,
+          "end": 645,
+          "type": "rescue",
+          "focus": "A",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Яркая стилизованная вспышка. Робин сбивается с шага, Бэтмен вытягивает руку. Следы прежних ран видны.",
+          "action": "Яркая стилизованная вспышка. Робин сбивается с шага, Бэтмен вытягивает руку. Следы прежних ран видны.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c11",
+              "optionId": "a",
+              "visual": "Бэтмен прикрывает Робина; след ранения на его одежде.",
+              "branchCue": "Бэтмен прикрывает Робина; след ранения на его одежде.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              },
+              "at": 644
+            },
+            {
+              "choiceId": "c11",
+              "optionId": "b",
+              "visual": "Робин поддерживает Бэтмена, принимая удар.",
+              "branchCue": "Робин поддерживает Бэтмена, принимая удар.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              },
+              "at": 644
+            }
+          ]
+        },
+        {
+          "id": "b43",
+          "at": 645,
+          "end": 653,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Ветер гонит старый рекламный флаг. Он нелепо облепляет Бэтмена; Робин освобождает его.",
+          "action": "Ветер гонит старый рекламный флаг. Он нелепо облепляет Бэтмена; Робин освобождает его.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ],
+          "branch": [
+            {
+              "choiceId": "c11",
+              "optionId": "a",
+              "visual": "Бэтмен прикрывает Робина; след ранения на его одежде.",
+              "branchCue": "Бэтмен прикрывает Робина; след ранения на его одежде.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            },
+            {
+              "choiceId": "c11",
+              "optionId": "b",
+              "visual": "Робин поддерживает Бэтмена, принимая удар.",
+              "branchCue": "Робин поддерживает Бэтмена, принимая удар.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              }
+            }
+          ]
+        },
+        {
+          "id": "b44",
+          "at": 653,
+          "end": 668,
+          "type": "clash",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Из ливня выступает Зелёный Гоблин в угловатой зелёной маске. Театральная схватка на фоне Готэма.",
+          "action": "Из ливня выступает Зелёный Гоблин в угловатой зелёной маске. Театральная схватка на фоне Готэма.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "cameo": {
+            "actor": "enemy3",
+            "style": "green-goblin",
+            "revealAt": 657.2
+          },
+          "casualties": [
+            {
+              "id": "f07",
+              "target": "enemy1",
+              "actor": "enemy1",
+              "source": "enemy3",
+              "identity": "roof-criminal-1",
+              "at": 662.4,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b45",
+          "at": 668,
+          "end": 681,
+          "type": "cover",
+          "focus": "both",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Раскат, вода отлетает со световой панели. Бэтмен опирается на стойку, Робин держит жёлтый футляр.",
+          "action": "Раскат, вода отлетает со световой панели. Бэтмен опирается на стойку, Робин держит жёлтый футляр.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "casualties": [
+            {
+              "id": "f08",
+              "target": "enemy2",
+              "actor": "enemy2",
+              "source": null,
+              "identity": "roof-criminal-2",
+              "at": 674.4,
+              "when": {},
+              "cause": "story",
+              "blood": true,
+              "visual": "После вымышленной постановочной схватки взрослый преступник остаётся неподвижным; виден стилизованный красный след."
+            }
+          ]
+        },
+        {
+          "id": "b46",
+          "at": 681,
+          "end": 688,
+          "type": "humor",
+          "focus": "B",
+          "category": "humor",
+          "intensity": 0.5,
+          "visual": "Робин переворачивает мокрый лист «ПРИЁМНЫЕ ЧАСЫ». Сзади простой смайлик; оба на мгновение улыбаются.",
+          "action": "Робин переворачивает мокрый лист «ПРИЁМНЫЕ ЧАСЫ». Сзади простой смайлик; оба на мгновение улыбаются.",
+          "shotPlan": [
+            "two",
+            "hero"
+          ]
+        },
+        {
+          "id": "b47",
+          "at": 688,
+          "end": 698,
+          "type": "tension",
+          "focus": "both",
+          "category": "serious",
+          "intensity": 0.36,
+          "visual": "Из серого неба проступает рассвет. Герои рядом с сигнальной лампой; один придерживает другого.",
+          "action": "Из серого неба проступает рассвет. Герои рядом с сигнальной лампой; один придерживает другого.",
+          "shotPlan": [
+            "dialogue",
+            "two"
+          ]
+        },
+        {
+          "id": "b48",
+          "at": 698,
+          "end": 720,
+          "type": "exchange",
+          "focus": "B",
+          "category": "action",
+          "intensity": 0.91,
+          "visual": "Камера обходит героев на фоне города; Робин передаёт материал редакции, сигнал загорается.",
+          "action": "Камера обходит героев на фоне города; Робин передаёт материал редакции, сигнал загорается.",
+          "shotPlan": [
+            "wide",
+            "track",
+            "shoulder"
+          ],
+          "branch": [
+            {
+              "choiceId": "c12",
+              "optionId": "a",
+              "visual": "Экран сигнала загорается тёплым белым светом, полная запись принята.",
+              "branchCue": "Экран сигнала загорается тёплым белым светом, полная запись принята.",
+              "staging": {
+                "kind": "signalFull",
+                "actor": "B",
+                "target": "A",
+                "prop": "signal"
+              },
+              "at": 710
+            },
+            {
+              "choiceId": "c12",
+              "optionId": "b",
+              "visual": "Сигнал загорается зелёным, защищённая передача завершена.",
+              "branchCue": "Сигнал загорается зелёным, защищённая передача завершена.",
+              "staging": {
+                "kind": "signalProtected",
+                "actor": "B",
+                "target": "A",
+                "prop": "signal"
+              },
+              "at": 710
+            }
+          ]
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "d06_01",
+          "at": 622,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Ветер усилился. Сигнал впереди."
+        },
+        {
+          "id": "d06_02",
+          "at": 628,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Держу футляр."
+        },
+        {
+          "id": "d06_03",
+          "at": 646,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Плащ уже с флагом. Красиво."
+        },
+        {
+          "id": "d06_04",
+          "at": 650,
+          "duration": 3,
+          "speaker": "A",
+          "text": "Снимай его."
+        },
+        {
+          "id": "d06_05",
+          "at": 662,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Зелёный Гоблин? Это уже перебор."
+        },
+        {
+          "id": "d06_06",
+          "at": 676,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Держись. Мы почти пришли."
+        },
+        {
+          "id": "d06_07",
+          "at": 682,
+          "duration": 4,
+          "speaker": "B",
+          "text": "На приём к редактору по записи?"
+        },
+        {
+          "id": "d06_08",
+          "at": 689,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Нет. Сегодня без очереди."
+        },
+        {
+          "id": "d06_09",
+          "at": 694,
+          "duration": 4,
+          "speaker": "B",
+          "text": "Рассвет. Помнишь, как обещали?"
+        },
+        {
+          "id": "d06_10",
+          "at": 711,
+          "duration": 4,
+          "speaker": "A",
+          "text": "Пусть запись увидят люди."
+        },
+        {
+          "id": "d06_11",
+          "at": 716,
+          "duration": 3,
+          "speaker": "B",
+          "text": "Мы на месте."
+        }
+      ],
+      "choices": [
+        {
+          "id": "c11",
+          "at": 634,
+          "deadline": 644,
+          "owner": "A",
+          "prompt": "Оба ранены. Кто поможет другому укрыться?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Бэтмен прикроет Робина",
+              "summary": "Бэтмен принимает ещё один удар.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 2,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "Бэтмен прикрывает Робина; след ранения на его одежде.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "A",
+                "target": "B",
+                "prop": "none"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Робин прикроет Бэтмена",
+              "summary": "Робин рискует своими силами.",
+              "effects": {
+                "trust": 2,
+                "injuryA": 0,
+                "injuryB": 2,
+                "danger": 1,
+                "evidence": 0
+              },
+              "branchCue": "Робин поддерживает Бэтмена, принимая удар.",
+              "staging": {
+                "kind": "protectHero",
+                "actor": "B",
+                "target": "A",
+                "prop": "none"
+              }
+            }
+          ],
+          "default": "a"
+        },
+        {
+          "id": "c12",
+          "at": 700,
+          "deadline": 710,
+          "owner": "B",
+          "prompt": "Редакция на связи. Передать всё сразу или защищённую часть?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Передать полный материал",
+              "summary": "Редакция получает оригинал публично.",
+              "effects": {
+                "trust": 0,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 1,
+                "evidence": 3
+              },
+              "branchCue": "Экран сигнала загорается тёплым белым светом, полная запись принята.",
+              "staging": {
+                "kind": "signalFull",
+                "actor": "B",
+                "target": "A",
+                "prop": "signal"
+              }
+            },
+            {
+              "id": "b",
+              "label": "Передать защищённую часть",
+              "summary": "Редакция получает сохранённый резерв.",
+              "effects": {
+                "trust": 1,
+                "injuryA": 0,
+                "injuryB": 0,
+                "danger": 0,
+                "evidence": 1
+              },
+              "branchCue": "Сигнал загорается зелёным, защищённая передача завершена.",
+              "staging": {
+                "kind": "signalProtected",
+                "actor": "B",
+                "target": "A",
+                "prop": "signal"
+              }
+            }
+          ],
+          "default": "b"
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "e01",
+      "title": "Цена сигнала",
+      "when": {
+        "c01": "a",
+        "c07": "a",
+        "c11": "a"
+      },
+      "textA": "Бэтмен трижды защищал друга. Сигнал принят, но его силы иссякли.",
+      "textB": "Робин держал друга до рассвета; память о нём останется в городе.",
+      "outcome": {
+        "survivors": [
+          "B"
+        ],
+        "bond": "loyal"
+      },
+      "visual": {
+        "kind": "fatalA",
+        "subject": "A",
+        "supporter": "B",
+        "at": 719,
+        "cue": "Бэтмен оседает у Робина; сигнал принят."
+      }
+    },
+    {
+      "id": "e02",
+      "title": "Ночной долг",
+      "when": {
+        "c03": "b",
+        "c06": "b",
+        "c11": "b"
+      },
+      "textA": "Бэтмен поддерживает Робина, который не пережил ранения; запись принята.",
+      "textB": "Робин успел выполнить обещание, но не пережил последние ранения.",
+      "outcome": {
+        "survivors": [
+          "A"
+        ],
+        "bond": "loyal"
+      },
+      "visual": {
+        "kind": "fatalB",
+        "subject": "B",
+        "supporter": "A",
+        "at": 719,
+        "cue": "Робин оседает, Бэтмен поддерживает его."
+      }
+    },
+    {
+      "id": "e03",
+      "title": "Разные дороги",
+      "when": {
+        "c04": "b",
+        "c09": "b",
+        "c11": "b"
+      },
+      "textA": "Сигнал принят, но недосказанность разрушила доверие. Бэтмен уходит один.",
+      "textB": "Робин остаётся жив, но больше не знает, кому доверять.",
+      "outcome": {
+        "survivors": [
+          "A",
+          "B"
+        ],
+        "bond": "estranged"
+      },
+      "visual": {
+        "kind": "estranged",
+        "subject": "A",
+        "supporter": "B",
+        "at": 719,
+        "cue": "Герои отворачиваются друг от друга."
+      }
+    },
+    {
+      "id": "e04",
+      "title": "Весь свет",
+      "when": {
+        "c02": "a",
+        "c05": "a",
+        "c08": "a",
+        "c10": "a",
+        "c12": "a"
+      },
+      "textA": "Редакция получает полный материал и подтверждающие свидетельства.",
+      "textB": "Робин видит, как доказательства становятся путём к правде.",
+      "outcome": {
+        "survivors": [
+          "A",
+          "B"
+        ],
+        "bond": "loyal"
+      },
+      "visual": {
+        "kind": "fullSuccess",
+        "subject": "both",
+        "supporter": "both",
+        "at": 719,
+        "cue": "Оба плечом к плечу перед ярким рассветом."
+      }
+    },
+    {
+      "id": "e05",
+      "title": "Защищённая копия",
+      "when": {
+        "c08": "a",
+        "c12": "b"
+      },
+      "textA": "Резерв сохранён у независимой редакции. Оба героя живы.",
+      "textB": "Робин сохранил запись, а Бэтмен остался рядом.",
+      "outcome": {
+        "survivors": [
+          "A",
+          "B"
+        ],
+        "bond": "loyal"
+      },
+      "visual": {
+        "kind": "protectedBackup",
+        "subject": "both",
+        "supporter": "both",
+        "at": 719,
+        "cue": "Друзья уходят вместе; спокойный зелёный сигнал подтверждает резерв."
+      }
+    },
+    {
+      "id": "e06",
+      "title": "Цена огласки",
+      "when": {
+        "c12": "a"
+      },
+      "textA": "Оригинал принят. Цену сегодняшней огласки ещё предстоит понять.",
+      "textB": "Робин дожил до рассвета, но помнит каждого, кого они потеряли.",
+      "outcome": {
+        "survivors": [
+          "A",
+          "B"
+        ],
+        "bond": "strained"
+      },
+      "visual": {
+        "kind": "publicCost",
+        "subject": "both",
+        "supporter": "both",
+        "at": 719,
+        "cue": "Герои стоят в разных позах, изнурённые, но живые."
+      }
+    },
+    {
+      "id": "e07",
+      "title": "Тихое обещание",
+      "when": {},
+      "textA": "Защищённая передача принята. Не всё раскрыто, но голоса людей услышат.",
+      "textB": "Робин бережёт футляр и идёт рядом с Бэтменом.",
+      "outcome": {
+        "survivors": [
+          "A",
+          "B"
+        ],
+        "bond": "loyal"
+      },
+      "visual": {
+        "kind": "protected",
+        "subject": "both",
+        "supporter": "both",
+        "at": 719,
+        "cue": "Герои двигаются рядом, зелёный свет остаётся позади."
+      }
+    }
+  ],
+  "storyVersion": "2.3",
+  "contentNote": "Вымышленный взрослый кинобоевик. Оригинальная фан-история; не повторяет сюжеты существующих фильмов. Все конфликтные события вымышлены. Решения — единственное управление."
+}
