@@ -422,6 +422,22 @@ function autoSurfaceDetail(T,put,rb,kind,half,l,roof){
    line('leatherSeam',[[s*(half-.205),.928,.15],[s*(half-.205),.934,.48],[s*(half-.205),.928,.83]],.004);
   }
  }
+ if(!bat&&!simple){
+  // The unglazed rear bulkhead and light painted uprights are visible from
+  // both front seats. An inset liner stays on the existing wall/roof planes
+  // (not between the camera and occupants), with fabric seams and a header.
+  rb('dashLeather',0,1.749,-.023,1.71,.29,.073,.021);
+  rb('seatLeather',0,1.884,-.021,1.71,.040,.072,.010);
+  rb('satinTrim',0,1.620,.017,1.60,.013,.012,.003);
+  rb('dashLeather',0,1.928,.40,1.72,.035,.88,.012);
+  for(const s of [-1,1]){
+   rb('seatLeather',s*.909,1.525,.020,.078,.88,.027,.008);
+   rb('seatLeather',s*.852,1.525,-.052,.027,.88,.10,.007);
+   rb('dashLeather',s*.940,1.008,.58,.118,.032,1.33,.010);
+  }
+  rb('darkmetal',0,1.901,.70,.28,.036,.16,.012);
+  rb('satinTrim',0,1.881,.70,.19,.015,.075,.005);
+ }
  if(!bat){
   rb('darkmetal',0,.46,l+.020,1.56,.20,.091,.022);
   rb('black',0,.62,l+.042,.83,.21,.065,.018);
